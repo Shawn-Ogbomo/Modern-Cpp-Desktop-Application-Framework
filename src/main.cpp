@@ -90,26 +90,28 @@ public:
             auto cm = Confirmation_Menu{ tm.general_buttons(),tm.text_boxes(), window };
             auto im = Input_Menu{ tm.general_buttons(),tm.text_boxes(), window };
 
-            auto c_m = Component_Manager{ { &running,1 },{ &b,1 },{ &clock,1 },{ &em,1 }
-           ,{ &mp,1 },{ &window,1 },{ &gsm,1 },{ &cm,1 },{ &im,1 } };
+            auto c_m = Component_Manager{ { &b,1 },{ &clock,1 } ,{ &mp,1 } };
+            auto mm = Menu_Manager{ { &em,1 },{ &gsm,1 },{ &cm,1 },{ &im,1 }
+            ,{ &window,1 },{ &running,1 } };
 
-            auto v1 = std::variant<std::span<GSB>, std::span<EMB>
-                , std::span<CMB>, std::span<MB >, std::span<IMB>>{};
+            auto v1 = std::variant<std::span<BA::GSB>, std::span<BA::EMB>
+                , std::span<BA::CMB>, std::span<MPA::MB >, std::span<BA::IMB>>{};
 
             auto o1 = overload
             {
-                [&, this](std::span<GSB>) { gsm.update_game_state(gsm.clicked_button()
-                    .front().contents.name, c_m); }
+                [&, this](std::span<BA::GSB>) { gsm.update_game_state(gsm.clicked_button()
+                    .front().contents.name, c_m,mm); }
 
-                    ,[&, this](std::span<EMB>) {em.state_manager(c_m);  }
+                    ,[&, this](std::span<BA::EMB>) {em.state_manager(c_m,mm);  }
 
-                        ///TODO: Remove update game_State statement from CMB visitor.
-                        ,[&, this](std::span<CMB>) { cm.state_manager(c_m); /*gsm.update_game_state(gsm.status(),c_m);*/ }
+                        ,[&, this](std::span<BA::CMB>) { cm.state_manager(c_m, em,gsm,mm); }
 
-                        ,[&, this](std::span<MB>) { mp.operator()(mp.clicked_button()
+                        ,[&, this](std::span<MPA::MB>) { mp.operator()(mp.clicked_button()
                             .front().contents.name); }
 
-                         ,[&, this](std::span<IMB>) { im.state_manager(c_m); }
+                         ,[&, this](std::span<BA::IMB>) { im.state_manager(c_m); }
+
+                             //,[&, this](std::span<BA::DBB>) { im.state_manager(c_m); }
             };
 
             const auto& component_click_listener = [&](auto& component, auto& buttons, auto& spn
@@ -133,12 +135,22 @@ public:
                 {
                     using spn_type = std::remove_cvref_t<decltype(spn)>::element_type;
 
-                    if (!spn.empty())
+                    const auto& quit_restart_on = [&component, &spn]
+                        {
+                            if (std::same_as<std::remove_cvref_t<decltype(component)>, Exit_Menu>)
+                            {
+                                spn.front().contents.setting = ButtonMode::on;
+                                spn = std::span<spn_type>{};
+                            }
+                        };
+
+                    if (!spn.empty() && component)
                     {
-                        if (component && spn.front().forms.form_1.getGlobalBounds()
-                            .contains(cursor_pos))
+                        if (spn.front().forms.form_1.getGlobalBounds().contains(cursor_pos))
                         {
                             std::visit(o1, v1);
+                            quit_restart_on();
+                            return;
                         }
 
                         spn.front().contents.setting = ButtonMode::off;
@@ -148,7 +160,7 @@ public:
                 };
 
             // run the program as long as the window is open
-            gsm.update_game_state(B_N::Game_State::win, c_m);
+            ///TODO: Test gsm.update_game_state(B_N::Game_State::win, c_m, mm);
             while (window.isOpen())
             {
                 if (em.restart())
@@ -258,7 +270,7 @@ public:
 
                                 ++gsm;
 
-                                gsm(b.piles().back().cards, c_m);
+                                gsm(b.piles().back().cards, c_m, mm);
 
                                 move_card(dst_cards.front().face()
                                     , dst_cards.front().reverse(),
