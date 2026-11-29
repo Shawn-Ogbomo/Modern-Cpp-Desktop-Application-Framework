@@ -19,21 +19,28 @@
 #include "../include/texture_manager.hpp"
 #include "../include/util.hpp"
 
-namespace
+namespace Button_Aliases
 {
     constexpr auto limit = 2;
-    constexpr auto text_box_limit = 3;
+
     using CMB = Button <Button_Names::Confirm>;
     using IMB = Button <Button_Names::Confirm_Input>;
     using GSB = Button <Button_Names::Game_State>;
     using EMB = Button < Button_Names::Exit>;
     using DBB = Button <Button_Names::General>;
+
+    using Game_State_Buttons = std::array<GSB, limit>;
+    using Confirmation_Buttons = std::array<CMB, limit>;
+    using Exit_Buttons = std::array<EMB, limit>;
+    using Input_Buttons = std::array<IMB, limit>;
+    using Database_Buttons = std::array<DBB, limit + 1>;
 };
+
+namespace BA = Button_Aliases;
 
 class Game_State_Menu : public sf::Drawable
 {
-    using Game_State_Buttons = std::array<GSB, limit>;
-    using M_P = Menu_Properties<Game_State_Buttons, GSB>;
+    using M_P = Menu_Properties<BA::Game_State_Buttons, BA::GSB>;
 public:
     explicit  Game_State_Menu(const General_Buttons& gb);
 
@@ -41,19 +48,19 @@ public:
         -> Game_State_Menu & = delete;
 
     auto operator()(const std::ranges::ref_view<std::deque<Card>> p
-        , Component_Manager& cm) -> void;
+        , Component_Manager& cm, Menu_Manager& mm) -> void;
 
     auto operator++() & -> const Game_State_Menu&;
     operator bool() const { return static_cast<bool>(menu_properties.mode); }
 
-    auto clicked_button() & -> std::span<GSB>& { return menu_properties.spn; }
+    auto clicked_button() & -> std::span<BA::GSB>& { return menu_properties.spn; }
 
     auto update_game_state(Button_Names::Game_State g_state
-        , Component_Manager& cm) & ->void;
+        , Component_Manager& cm, Menu_Manager& mm) & ->void;
 
     auto state() & -> ButtonMode& { return menu_properties.mode; };
     auto status() const& -> const Button_Names::Game_State& { return internal_state; }
-    auto buttons() & -> Game_State_Buttons& { return menu_properties.state_buttons; }
+    auto buttons() & -> BA::Game_State_Buttons& { return menu_properties.state_buttons; }
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
     struct Lose_Condition
@@ -72,8 +79,7 @@ private:
 
 class Exit_Menu : public sf::Drawable
 {
-    using Exit_Buttons = std::array<EMB, limit>;
-    using M_P = Menu_Properties<Exit_Buttons, EMB>;
+    using M_P = Menu_Properties<BA::Exit_Buttons, BA::EMB>;
 public:
     explicit  Exit_Menu(const General_Buttons& gb);
 
@@ -82,12 +88,12 @@ public:
 
     operator bool() const { return static_cast<bool>(menu_properties.mode); }
 
-    auto clicked_button() & -> std::span<EMB>& { return menu_properties.spn; }
-    auto buttons() & -> Exit_Buttons& { return menu_properties.state_buttons; }
+    auto clicked_button() & -> std::span<BA::EMB>& { return menu_properties.spn; }
+    auto buttons() & -> BA::Exit_Buttons& { return menu_properties.state_buttons; }
     auto state() & -> ButtonMode& { return menu_properties.mode; }
     auto restart() const& ->  bool { return internal_status; }
     auto restart() & -> bool& { return internal_status; }
-    auto state_manager(Component_Manager& c_m) & ->void;
+    auto state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void;
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
     bool internal_status{};
@@ -96,8 +102,7 @@ private:
 
 class Confirmation_Menu : public sf::Drawable
 {
-    using Confirmation_Buttons = std::array<CMB, limit>;
-    using M_P = Menu_Properties<Confirmation_Buttons, CMB>;
+    using M_P = Menu_Properties<BA::Confirmation_Buttons, BA::CMB>;
 public:
     explicit Confirmation_Menu(const General_Buttons& gb, sf::Sprite& tb
         , const sf::RenderWindow& rws);
@@ -109,10 +114,13 @@ public:
 
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
-    auto clicked_button() & -> std::span<CMB>& { return menu_properties.spn; }
-    auto buttons() & -> Confirmation_Buttons& { return menu_properties.state_buttons; }
+    auto clicked_button() & -> std::span<BA::CMB>& { return menu_properties.spn; }
+    auto buttons() & -> BA::Confirmation_Buttons& { return menu_properties.state_buttons; }
     auto state() & -> ButtonMode& { return menu_properties.mode; };
-    auto state_manager(Component_Manager& c_m) & ->void;
+
+    auto state_manager(Component_Manager& c_m, Exit_Menu& em
+        , Game_State_Menu& gsm, Menu_Manager& mm) & ->void;
+
     auto text_box() & -> Text_Box& { return internal_text_box; }
 private:
     Text_Box internal_text_box;
@@ -121,8 +129,7 @@ private:
 
 class Input_Menu : public sf::Drawable
 {
-    using Input_Buttons = std::array<IMB, limit>;
-    using M_P = Menu_Properties<Input_Buttons, IMB>;
+    using M_P = Menu_Properties<BA::Input_Buttons, BA::IMB>;
 public:
     explicit Input_Menu(const General_Buttons& gb, sf::Sprite& tb
         , const sf::RenderWindow& rw);
@@ -134,10 +141,10 @@ public:
 
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
-    auto clicked_button() & -> std::span<IMB>& { return menu_properties.spn; }
-    auto buttons() & -> Input_Buttons& { return menu_properties.state_buttons; }
+    auto clicked_button() & -> std::span<BA::IMB>& { return menu_properties.spn; }
+    auto buttons() & -> BA::Input_Buttons& { return menu_properties.state_buttons; }
     auto state() & -> ButtonMode& { return menu_properties.mode; };
-    auto state_manager(Component_Manager& c_m) & ->void;
+    auto state_manager(Component_Manager& cm) & ->void;
     auto text_box() & -> Input_Box& { return internal_text_box; }
 private:
     Input_Box internal_text_box;
@@ -155,8 +162,7 @@ struct Record
 
 class Database_Manager : public sf::Drawable
 {
-    using Database_Buttons = std::array<DBB, limit + 1>;
-    using M_P = Menu_Properties<Database_Buttons, DBB>;
+    using M_P = Menu_Properties<BA::Database_Buttons, BA::DBB>;
 public:
     Database_Manager();  ///Create the table here.. evaluate it against exists table SQLlite command
 
@@ -166,7 +172,7 @@ public:
     operator bool() const { return static_cast<bool>(menu_properties.mode); };
 
     auto state() & -> ButtonMode& { return menu_properties.mode; };
-    auto clicked_button() & -> std::span<DBB>& { return menu_properties.spn; }
+    auto clicked_button() & -> std::span<BA::DBB>& { return menu_properties.spn; }
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
     sf::Sprite text_box{ default_texture() };
