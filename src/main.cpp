@@ -160,7 +160,7 @@ public:
                 };
 
             // run the program as long as the window is open
-            ///TODO: Test gsm.update_game_state(B_N::Game_State::win, c_m, mm);
+            /// TODO: Test gsm.update_game_state(B_N::Game_State::win, c_m, mm);
             while (window.isOpen())
             {
                 if (em.restart())
@@ -201,7 +201,7 @@ public:
                                 im.text_box().field().operator+=(keyPressed->scancode);
                             }
 
-                            else if (keyPressed->scancode >= sf::Keyboard::Scancode::Backspace)
+                            else if (keyPressed->scancode == sf::Keyboard::Scancode::Backspace)
                             {
                                 im.text_box().field().operator-=(keyPressed->scancode);
                             }
