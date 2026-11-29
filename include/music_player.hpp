@@ -21,7 +21,7 @@ struct Track_Title
     sf::Text name{ Util::load_font() };
 };
 
-namespace 
+namespace Music_Player_Aliases
 {
     constexpr auto song_limit = 10;
     constexpr auto button_limit = 5;
@@ -29,6 +29,8 @@ namespace
     using Media_Buttons = std::array<MB, button_limit>;
     using M_P = Menu_Properties<Media_Buttons, MB>;
 }
+
+namespace MPA = Music_Player_Aliases;
 
 class  Music_Player : public sf::Drawable
 {
@@ -43,15 +45,15 @@ public:
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 
     auto idle() & -> void;
-    auto buttons() & -> Media_Buttons& { return menu_properties.state_buttons; }
+    auto buttons() & -> MPA::Media_Buttons& { return menu_properties.state_buttons; }
     auto state() & -> ButtonMode& { return menu_properties.mode; };
-    auto clicked_button() & -> std::span<MB>& { return menu_properties.spn; }
+    auto clicked_button() & -> std::span<MPA::MB>& { return menu_properties.spn; }
 private:
     sf::Text caption{ Util::load_font() };
     std::size_t current_song{};
     std::unique_ptr<sf::Music[]> songs;
     std::unique_ptr<Track_Title[]> song_names;
-    M_P menu_properties{ ButtonMode::on };
+    MPA::M_P menu_properties{ ButtonMode::on };
 };
 
 #endif // MUSIC_PLAYER_HPP

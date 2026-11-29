@@ -8,20 +8,21 @@ namespace B_N = Button_Names;
 namespace rng = std::ranges;
 using namespace std::string_literals;
 
-Music_Player::Music_Player(const Button_Manager& bm) : songs{ std::make_unique <sf::Music[]>(song_limit) }
-, song_names{ std::make_unique<Track_Title[]>(song_limit) }
+Music_Player::Music_Player(const Button_Manager& bm) : 
+    songs{ std::make_unique <sf::Music[]>(MPA::song_limit) }
+, song_names{ std::make_unique<Track_Title[]>(MPA::song_limit) }
 {
     caption.setString("Song: ");
     caption.setCharacterSize(26);
     caption.setPosition({ 600, 842 });
-    caption.setFillColor({ 236,203,180 });
+    caption.setFillColor(peach_beige);
 
     auto index = 0;
     const auto& audio_dir = D_M::assets_dir() / "audio";
 
     for (const auto& song : fs::directory_iterator{ audio_dir })
     {
-        if (index == song_limit)
+        if (index == MPA::song_limit)
         {
             throw std::out_of_range{ "Song limit exceeded.\n" };
         }
@@ -31,15 +32,15 @@ Music_Player::Music_Player(const Button_Manager& bm) : songs{ std::make_unique <
 
         song_names[index].name.setCharacterSize(26);
         song_names[index].name.setPosition({ 674, 842 });
-        song_names[index].name.setFillColor({ 236,203,180 });
+        song_names[index].name.setFillColor(peach_beige);
 
         ++index;
     }
 
-    if (fs::is_empty(audio_dir) || index < song_limit)
+    if (fs::is_empty(audio_dir) || index < MPA::song_limit)
     {
         throw std::invalid_argument{ std::format("Song limit unfulfilled: {}"
-        ,song_limit) };
+        ,MPA::song_limit) };
     }
 
     auto button_pos = sf::Vector2f{ 452.0f - 35.0f, 842.0f };
@@ -81,11 +82,11 @@ auto Music_Player::operator()(Button_Names::Media name) & ->void
     const auto& play = [&, this] { songs[current_song].play(); };
     const auto& pause = [&, this] { songs[current_song].pause(); };
 
-    const auto& next = [&, this] { current_song = (current_song < song_limit - 1)
+    const auto& next = [&, this] { current_song = (current_song < MPA::song_limit - 1)
         ? ++current_song : 0; };
 
     const auto& prev = [&, this] { current_song = (current_song > 0)
-        ? --current_song : current_song = song_limit - 1; };
+        ? --current_song : current_song = MPA::song_limit - 1; };
 
     switch (name)
     {
