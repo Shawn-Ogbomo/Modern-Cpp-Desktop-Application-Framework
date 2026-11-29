@@ -57,14 +57,17 @@ auto::Menu_Manager::enable_game_state_menu()const& ->void
     gsm.front().state() = ButtonMode::on;
 }
 
+auto Menu_Manager::enable_input_menu() const& ->void
+{
+    im.front().state() = ButtonMode::on;
+}
+
 auto::Menu_Manager::enable_confirmation_menu()const& ->void
 {
     cm.front().state() = ButtonMode::on;
 
     if (const auto& quit = em.front().buttons().back())
     {
-        cm.front().text_box().state() = ButtonMode::on;
-
         cm.front().text_box().prompt()
             .setString((get_prompts().labels.front()));
         return;
@@ -74,8 +77,8 @@ auto::Menu_Manager::enable_confirmation_menu()const& ->void
     {
         if (const auto& yes = cm.front().buttons().back())
         {
-            im.front().state() = ButtonMode::on;
-            im.front().text_box().state() = ButtonMode::on;
+            disable_confirmation_menu();
+            enable_input_menu(); 
 
             im.front().text_box().prompt()
                 .setString((get_prompts().labels.back()));
@@ -91,8 +94,6 @@ auto::Menu_Manager::enable_confirmation_menu()const& ->void
             enable_exit_menu();
             return;
         }
-
-        cm.front().text_box().state() = ButtonMode::on;
 
         cm.front().text_box().prompt()
             .setString(get_prompts()
@@ -128,21 +129,15 @@ auto Menu_Manager::disable_confirmation_menu() const& -> void
     cm.front().state() = ButtonMode::off;
 }
 
+auto Menu_Manager::disable_input_menu() const& ->void
+{
+    im.front().state() = ButtonMode::off;
+}
+
 auto disable_confirmation_menus(Menu_Manager& mm) -> void
 {
     mm.disable_confirmation_menu();
-    mm.disable_text_box();
-    mm.disable_text_box_input();
-}
-
-auto Menu_Manager::disable_text_box() const& ->void
-{
-    cm.front().text_box().state() = ButtonMode::off;
-}
-
-auto Menu_Manager::disable_text_box_input() const& ->void
-{
-    im.front().text_box().state() = ButtonMode::off;
+    mm.disable_input_menu();
 }
 
 auto Menu_Manager::restart_game() & ->void

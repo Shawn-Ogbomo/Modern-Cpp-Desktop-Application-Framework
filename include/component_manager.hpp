@@ -51,12 +51,11 @@ public:
     auto enable_exit_menu() const& ->void;
     auto enable_game_state_menu()const& ->void;
     auto enable_confirmation_menu()const& ->void;
-
-    auto disable_text_box() const& ->void;
-    auto disable_text_box_input() const& ->void;
+    auto enable_input_menu() const& ->void;
 
     auto disable_exit_menu() const& -> void;
     auto disable_game_state_menu() const& -> void;
+    auto disable_input_menu() const& -> void;
     auto disable_confirmation_menu() const& -> void;
 
     auto restart_game() & -> void;
