@@ -144,7 +144,7 @@ public:
     auto clicked_button() & -> std::span<BA::IMB>& { return menu_properties.spn; }
     auto buttons() & -> BA::Input_Buttons& { return menu_properties.state_buttons; }
     auto state() & -> ButtonMode& { return menu_properties.mode; };
-    auto state_manager(Component_Manager& cm) & ->void;
+    auto state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void;
     auto text_box() & -> Input_Box& { return internal_text_box; }
 private:
     Input_Box internal_text_box;

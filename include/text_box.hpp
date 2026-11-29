@@ -105,8 +105,6 @@ public:
     auto img() const& -> const sf::Sprite& { return internal_img.front(); }
     auto img() & -> sf::Sprite& { return internal_img.front(); }
 
-    auto state() & ->ButtonMode& { return internal_state; }
-
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
     ButtonMode internal_state{};
@@ -130,8 +128,6 @@ public:
 
     auto img() const& -> const sf::Sprite& { return internal_img.front(); }
     auto img() & -> sf::Sprite& { return internal_img.front(); }
-
-    auto state() & ->ButtonMode& { return internal_state; }
 
     auto field() & ->Text_Field& { return internal_field; }
 
