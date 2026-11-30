@@ -18,23 +18,20 @@ class Component_Manager
 {
 public:
     Component_Manager(std::span<Board> bs
-        , std::span<sf::Clock> cs, std::span<sf::Clock>scc,std::span<Music_Player> mps)
-        : board{ bs }, cl{ cs }, clock_caret{scc}, mp{ mps }
+        , std::span<sf::Clock> cs,std::span<Music_Player> mps)
+        : board{ bs }, cl{ cs }, mp{ mps }
     {}
 
     auto enable_clock() const& ->void;
     auto enable_board() const& ->void;
     auto enable_music_player() const& ->void;
-    auto enable_clock_caret()const& ->void;
 
     auto disable_clock() const& -> void;
-    auto disable_clock_caret()const& ->void;
     auto disable_board() const& -> void;
     auto disable_music_player() const& -> void;
 private:
     std::span<Board> board;
     std::span<sf::Clock> cl;
-    std::span<sf::Clock> clock_caret;
     std::span<Music_Player> mp;
 };
 

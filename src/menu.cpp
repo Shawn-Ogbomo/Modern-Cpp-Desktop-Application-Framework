@@ -4,7 +4,7 @@
 
 namespace B_N = Button_Names;
 namespace rng = std::ranges;
-namespace BA = Button_Aliases;
+namespace BAS = Button_Aliases_Constants;
 
 using namespace std::string_view_literals;
 
@@ -163,13 +163,12 @@ void Confirmation_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) 
     }
 }
 
-auto confirm_log_database(BA::Confirmation_Buttons::iterator button, Component_Manager& cm
+auto confirm_log_database(BAS::Confirmation_Buttons::iterator button, Component_Manager& cm
     , Menu_Manager& mm) -> void
 {
     if (button->contents.name == B_N::Confirm::yes)
     {
         mm.enable_input_menu();
-        cm.enable_clock_caret();
         return;
     }
 
@@ -178,7 +177,7 @@ auto confirm_log_database(BA::Confirmation_Buttons::iterator button, Component_M
     mm.enable_exit_menu();
 }
 
-auto confirm_quit(BA::Confirmation_Buttons::iterator button, Component_Manager& cm
+auto confirm_quit(BAS::Confirmation_Buttons::iterator button, Component_Manager& cm
     , Exit_Menu& em, Game_State_Menu& gsm, Menu_Manager& mm) -> void
 {
     if (button->contents.name == B_N::Confirm::no)
@@ -228,7 +227,6 @@ auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void
         disable_components(cm);
         disable_menus(mm);
         disable_confirmation_menus(mm);
-        cm.disable_clock_caret();
         mm.enable_exit_menu();
     }
 }

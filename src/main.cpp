@@ -90,30 +90,29 @@ public:
             auto cm = Confirmation_Menu{ tm.general_buttons(),tm.text_boxes(), window };
             auto im = Input_Menu{ tm.general_buttons(),tm.text_boxes(), window };
 
-            auto c_m = Component_Manager{ { &b,1 },{ &clock,1 } 
-            ,{&im.text_box().field().caret().timer(),1},{&mp,1}};
+            auto c_m = Component_Manager{ { &b,1 },{ &clock,1 },{&mp,1}};
 
             auto mm = Menu_Manager{ { &em,1 },{ &gsm,1 },{ &cm,1 },{ &im,1 }
             ,{ &window,1 },{ &running,1 } };
 
-            auto v1 = std::variant<std::span<BA::GSB>, std::span<BA::EMB>
-                , std::span<BA::CMB>, std::span<MPA::MB >, std::span<BA::IMB>>{};
+            auto v1 = std::variant<std::span<BAS::GSB>, std::span<BAS::EMB>
+                , std::span<BAS::CMB>, std::span<MPA::MB >, std::span<BAS::IMB>>{};
 
             auto o1 = overload
             {
-                [&, this](std::span<BA::GSB>) { gsm.update_game_state(gsm.clicked_button()
+                [&, this](std::span<BAS::GSB>) { gsm.update_game_state(gsm.clicked_button()
                     .front().contents.name, c_m,mm); }
 
-                    ,[&, this](std::span<BA::EMB>) {em.state_manager(c_m,mm);  }
+                    ,[&, this](std::span<BAS::EMB>) {em.state_manager(c_m,mm);  }
 
-                        ,[&, this](std::span<BA::CMB>) { cm.state_manager(c_m, em,gsm,mm); }
+                        ,[&, this](std::span<BAS::CMB>) { cm.state_manager(c_m, em,gsm,mm); }
 
                         ,[&, this](std::span<MPA::MB>) { mp.operator()(mp.clicked_button()
                             .front().contents.name); }
 
-                         ,[&, this](std::span<BA::IMB>) { im.state_manager(c_m,mm); }
+                         ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm); }
 
-                             //,[&, this](std::span<BA::DBB>) { im.state_manager(c_m); }
+                             //,[&, this](std::span<BAS::DBB>) { im.state_manager(c_m); }
             };
 
             const auto& component_click_listener = [&](auto& component, auto& buttons, auto& spn

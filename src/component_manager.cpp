@@ -8,11 +8,6 @@ auto Component_Manager::enable_clock() const& ->void
     cl.front().start();
 }
 
-auto Component_Manager::enable_clock_caret()const& ->void
-{
-    clock_caret.front().start();
-}
-
 auto Component_Manager::enable_music_player() const& ->void
 {
     mp.front().state() = ButtonMode::on;
@@ -33,11 +28,6 @@ auto enable_components(Component_Manager& cm) -> void
 auto Component_Manager::disable_clock() const& -> void
 {
     cl.front().stop();
-}
-
-auto Component_Manager::disable_clock_caret() const& ->void
-{
-    clock_caret.front().stop();
 }
 
 auto Component_Manager::disable_board() const& -> void
@@ -70,6 +60,7 @@ auto::Menu_Manager::enable_game_state_menu()const& ->void
 auto Menu_Manager::enable_input_menu() const& ->void
 {
     im.front().state() = ButtonMode::on;
+    im.front().text_box().field().caret().timer().start();
 }
 
 auto::Menu_Manager::enable_confirmation_menu()const& ->void
@@ -104,6 +95,7 @@ auto disable_menus(Menu_Manager& mm) -> void
     mm.disable_exit_menu();
     mm.disable_game_state_menu();
     mm.disable_confirmation_menu();
+    mm.disable_input_menu();
 }
 
 auto Menu_Manager::disable_exit_menu() const& -> void
@@ -124,6 +116,7 @@ auto Menu_Manager::disable_confirmation_menu() const& -> void
 auto Menu_Manager::disable_input_menu() const& ->void
 {
     im.front().state() = ButtonMode::off;
+    im.front().text_box().field().caret().timer().stop();
 }
 
 auto disable_confirmation_menus(Menu_Manager& mm) -> void
