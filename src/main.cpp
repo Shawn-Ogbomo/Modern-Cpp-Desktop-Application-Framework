@@ -90,7 +90,9 @@ public:
             auto cm = Confirmation_Menu{ tm.general_buttons(),tm.text_boxes(), window };
             auto im = Input_Menu{ tm.general_buttons(),tm.text_boxes(), window };
 
-            auto c_m = Component_Manager{ { &b,1 },{ &clock,1 } ,{ &mp,1 } };
+            auto c_m = Component_Manager{ { &b,1 },{ &clock,1 } 
+            ,{&im.text_box().field().caret().timer(),1},{&mp,1}};
+
             auto mm = Menu_Manager{ { &em,1 },{ &gsm,1 },{ &cm,1 },{ &im,1 }
             ,{ &window,1 },{ &running,1 } };
 
@@ -109,7 +111,7 @@ public:
                         ,[&, this](std::span<MPA::MB>) { mp.operator()(mp.clicked_button()
                             .front().contents.name); }
 
-                         ,[&, this](std::span<BA::IMB>) { im.state_manager(c_m); }
+                         ,[&, this](std::span<BA::IMB>) { im.state_manager(c_m,mm); }
 
                              //,[&, this](std::span<BA::DBB>) { im.state_manager(c_m); }
             };
@@ -141,7 +143,11 @@ public:
                             {
                                 spn.front().contents.setting = ButtonMode::on;
                                 spn = std::span<spn_type>{};
+                                return;
                             }
+
+                            spn.front().contents.setting = ButtonMode::off;
+                            spn = std::span<spn_type>{};
                         };
 
                     if (!spn.empty() && component)
@@ -160,7 +166,7 @@ public:
                 };
 
             // run the program as long as the window is open
-            /// TODO: Test gsm.update_game_state(B_N::Game_State::win, c_m, mm);
+            //gsm.update_game_state(B_N::Game_State::win, c_m, mm);
             while (window.isOpen())
             {
                 if (em.restart())

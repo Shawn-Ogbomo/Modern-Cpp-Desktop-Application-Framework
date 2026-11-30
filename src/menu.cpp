@@ -185,7 +185,12 @@ auto confirm_quit(BA::Confirmation_Buttons::iterator button, Component_Manager& 
     {
         em.buttons().back().contents.setting = ButtonMode::off;
         mm.enable_exit_menu();
-        gsm.update_game_state(gsm.status(), cm, mm);
+        
+        if (gsm.status() != B_N::Game_State::win)
+        {
+            gsm.update_game_state(gsm.status(), cm, mm);
+        }
+
         return;
     }
 
