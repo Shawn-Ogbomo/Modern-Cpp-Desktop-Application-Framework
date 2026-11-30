@@ -8,6 +8,11 @@ auto Component_Manager::enable_clock() const& ->void
     cl.front().start();
 }
 
+auto Component_Manager::enable_clock_caret()const& ->void
+{
+    clock_caret.front().start();
+}
+
 auto Component_Manager::enable_music_player() const& ->void
 {
     mp.front().state() = ButtonMode::on;
@@ -28,6 +33,11 @@ auto enable_components(Component_Manager& cm) -> void
 auto Component_Manager::disable_clock() const& -> void
 {
     cl.front().stop();
+}
+
+auto Component_Manager::disable_clock_caret() const& ->void
+{
+    clock_caret.front().stop();
 }
 
 auto Component_Manager::disable_board() const& -> void
@@ -75,29 +85,11 @@ auto::Menu_Manager::enable_confirmation_menu()const& ->void
 
     else if (gsm.front().status() == B_N::Game_State::win)
     {
-        if (const auto& yes = cm.front().buttons().back())
-        {
-            disable_confirmation_menu();
-            enable_input_menu(); 
-
-            im.front().text_box().prompt()
-                .setString((get_prompts().labels.back()));
-
-            im.front().text_box().field().caret().timer().start();
-            return;
-        }
-
-        if (const auto& no = cm.front().buttons().front())
-        {
-            em.front().buttons().back().contents.setting = ButtonMode::off;
-            disable_confirmation_menu();
-            enable_exit_menu();
-            return;
-        }
+        constexpr auto log_database = 1;
 
         cm.front().text_box().prompt()
             .setString(get_prompts()
-                .labels[1]);
+                .labels[log_database]);
     }
 }
 
