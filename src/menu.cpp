@@ -4,6 +4,7 @@
 
 namespace B_N = Button_Names;
 namespace rng = std::ranges;
+namespace BA = Button_Aliases;
 
 using namespace std::string_view_literals;
 
@@ -20,34 +21,36 @@ Game_State_Menu::Game_State_Menu(const General_Buttons& gb)
 
     game_id_t.setCharacterSize(26);
     game_id_t.setPosition({ 0, 790 });
-    game_id_t.setFillColor({ 236,203,180 });
+    game_id_t.setFillColor(peach_beige);
     game_id_t.setString(std::format("Game Id{:>12}{:>7}", ':', game_id));
 
     move.setCharacterSize(26);
 
     move.setPosition({ 0, 842 });
-    move.setFillColor({ 236,203,180 });
+    move.setFillColor(peach_beige);
     move.setString(std::format("Move{:>16}{:>2}", ':', move_count));
 
     game_state.setCharacterSize(26);
     game_state.setPosition({ 0, 816 });
-    game_state.setFillColor({ 236,203,180 });
-    game_state.setString(*(get_labels().states.begin() + 1));
+    game_state.setFillColor(peach_beige);
+
+    game_state.setString(get_labels().states[static_cast<int>
+        (B_N::Game_State::playing)]);
 }
 
 auto Game_State_Menu::operator()(const rng::ref_view<std::deque<Card>> p
-    , Component_Manager& r_c) -> void
+    , Component_Manager& cm, Menu_Manager& mm) -> void
 {
     if (move_count == cards_pile * total_piles) [[unlikely]]
     {
-        update_game_state(B_N::Game_State::win, r_c);
+        update_game_state(B_N::Game_State::win, cm, mm);
         return;
     }
 
     if (const auto num_kings = rng::count_if(p, Lose_Condition()); num_kings
         == cards_pile)
     {
-        update_game_state(B_N::Game_State::lose, r_c);
+        update_game_state(B_N::Game_State::lose, cm, mm);
     }
 }
 
@@ -73,7 +76,7 @@ void Game_State_Menu::draw(sf::RenderTarget& target
 }
 
 auto Game_State_Menu::update_game_state(B_N::Game_State g_state
-    , Component_Manager& cm) & -> void
+    , Component_Manager& cm, Menu_Manager& mm) & -> void
 {
     internal_state = g_state;
 
@@ -84,19 +87,23 @@ auto Game_State_Menu::update_game_state(B_N::Game_State g_state
     {
     case B_N::Game_State::playing:
         enable_components(cm);
+        mm.enable_game_state_menu();
+        mm.enable_exit_menu();
         break;
     case B_N::Game_State::paused:
         disable_components(cm);
-        cm.enable_game_state_menu();
-        cm.enable_exit_menu();
+        mm.enable_game_state_menu();
+        mm.enable_exit_menu();
         break;
     case B_N::Game_State::win:
         disable_components(cm);
-        cm.enable_confirmation_menu();
+        disable_menus(mm);
+        mm.enable_confirmation_menu();
         break;
     case B_N::Game_State::lose:
         disable_components(cm);
-        cm.enable_exit_menu();
+        disable_menus(mm);
+        mm.enable_exit_menu();
         break;
     }
 }
@@ -116,18 +123,18 @@ Exit_Menu::Exit_Menu(const General_Buttons& gb)
         = { gb.textures(), B_N::Exit::quit,{ 5, 40 }, "Quit" };
 }
 
-auto Exit_Menu::state_manager(Component_Manager& cm) & ->void
+auto Exit_Menu::state_manager(Component_Manager& cm
+    , Menu_Manager& mm) & ->void
 {
     if (const auto& reset = menu_properties.state_buttons.front())
     {
-        cm.restart_game();
+        mm.restart_game();
+        return;
     }
 
-    else if (const auto& quit = menu_properties.state_buttons.back())
-    {
-        disable_components(cm);
-        cm.enable_confirmation_menu();
-    }
+    disable_components(cm);
+    disable_menus(mm);
+    mm.enable_confirmation_menu();
 }
 
 void Exit_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
@@ -136,8 +143,8 @@ void Exit_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
     target.draw(menu_properties.state_buttons.back());
 }
 
-Confirmation_Menu::Confirmation_Menu(const General_Buttons& gb, sf::Sprite& tb,
-    const sf::RenderWindow& rws)
+Confirmation_Menu::Confirmation_Menu(const General_Buttons& gb, sf::Sprite& tb
+    , const sf::RenderWindow& rws)
     : internal_text_box{ get_prompts().labels.front(),tb, rws }
 {
     const auto dimensions_textbox = sf::Vector2f{ tb.getGlobalBounds().size };
@@ -156,30 +163,49 @@ void Confirmation_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) 
     }
 }
 
-auto Confirmation_Menu::state_manager(Component_Manager& cm) & ->void
+auto confirm_log_database(BA::Confirmation_Buttons::iterator button, Component_Manager& cm
+    , Menu_Manager& mm) -> void
 {
-    disable_confirmation_menus(cm);
+    if (button->contents.name == B_N::Confirm::yes)
+    {
+        mm.enable_input_menu();
+        cm.enable_clock_caret();
+        return;
+    }
+
+    disable_menus(mm);
+    disable_components(cm);
+    mm.enable_exit_menu();
+}
+
+auto confirm_quit(BA::Confirmation_Buttons::iterator button, Component_Manager& cm
+    , Exit_Menu& em, Game_State_Menu& gsm, Menu_Manager& mm) -> void
+{
+    if (button->contents.name == B_N::Confirm::no)
+    {
+        em.buttons().back().contents.setting = ButtonMode::off;
+        mm.enable_exit_menu();
+        gsm.update_game_state(gsm.status(), cm, mm);
+        return;
+    }
+
+    mm.close_window();
+}
+
+auto Confirmation_Menu::state_manager(Component_Manager& cm, Exit_Menu& em,
+    Game_State_Menu& gsm, Menu_Manager& mm) & ->void
+{
+    disable_confirmation_menus(mm);
 
     const auto& clicked_button = [&, this](const auto& b) -> bool
         { return b; };
 
-    auto found = rng::find_if(menu_properties.state_buttons
+    auto found_button = rng::find_if(menu_properties.state_buttons
         , clicked_button);
 
-    if (found != std::end(menu_properties.state_buttons))
-    {
-        if (found->contents.name == B_N::Confirm::no)
-        {
-            ///TODO: Go back to previous state
-        }
-
-        else if (found->contents.name == B_N::Confirm::yes)
-        {
-            ///TODO: check if quit is confirmation is enabled
-            ///TODO: close application
-            cm.enable_confirmation_menu();
-        }
-    }
+    em.buttons().back()
+        ? confirm_quit(found_button, cm, em, gsm, mm)
+        : confirm_log_database(found_button, cm, mm);
 }
 
 Input_Menu::Input_Menu(const General_Buttons& gb, sf::Sprite& tb
@@ -190,8 +216,17 @@ Input_Menu::Input_Menu(const General_Buttons& gb, sf::Sprite& tb
         , gb, internal_text_box, B_N::Confirm_Input::cancel);
 }
 
-auto Input_Menu::state_manager(Component_Manager& c_m) & ->void
-{}
+auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void
+{
+    if (const auto& cancel = buttons().front())
+    {
+        disable_components(cm);
+        disable_menus(mm);
+        disable_confirmation_menus(mm);
+        cm.disable_clock_caret();
+        mm.enable_exit_menu();
+    }
+}
 
 void Input_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
@@ -256,9 +291,14 @@ void Database_Manager::draw(sf::RenderTarget& target, sf::RenderStates states) c
 {
     if (menu_properties.mode == ButtonMode::on)
     {
+        const auto& mpsb = menu_properties.state_buttons;
+
         target.draw(text_box);
-        target.draw(menu_properties.state_buttons.front());
-        target.draw(*(menu_properties.state_buttons.begin() + 1));
-        target.draw(menu_properties.state_buttons.back());
+        target.draw(mpsb.front());
+        
+        target.draw(mpsb[static_cast<int>
+            (B_N::General::up)]);
+
+        target.draw(mpsb.back());
     }
 }
