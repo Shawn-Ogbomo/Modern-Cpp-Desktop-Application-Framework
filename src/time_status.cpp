@@ -22,11 +22,11 @@ Time_Status::Time_Status()
 {
     elapsed_time.setCharacterSize(26);
     elapsed_time.setPosition({ 0, 871 });
-    elapsed_time.setFillColor(peach_beige);
+    elapsed_time.setFillColor(TBAC::peach_beige);
 
     date.setCharacterSize(26);
     date.setPosition({ 600, 871 });
-    date.setFillColor(peach_beige);
+    date.setFillColor(TBAC::peach_beige);
 }
 
 void Time_Status::draw(sf::RenderTarget& target

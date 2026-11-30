@@ -89,7 +89,7 @@ auto configure_button(Is_Valid_Button auto& button, Button_Names::Is_Valid_Enum 
 {
     update_button(button.contents.name, button.forms, val, pos);
     button.label.setString(target_label);
-    button.label.setFillColor(peach_beige);
+    button.label.setFillColor(TBAC::peach_beige);
     button.label.setCharacterSize(22);
     button.label.setPosition({ pos.x, pos.y });
 }

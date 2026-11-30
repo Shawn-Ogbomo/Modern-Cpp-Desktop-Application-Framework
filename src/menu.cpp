@@ -21,18 +21,18 @@ Game_State_Menu::Game_State_Menu(const General_Buttons& gb)
 
     game_id_t.setCharacterSize(26);
     game_id_t.setPosition({ 0, 790 });
-    game_id_t.setFillColor(peach_beige);
+    game_id_t.setFillColor(TBAC::peach_beige);
     game_id_t.setString(std::format("Game Id{:>12}{:>7}", ':', game_id));
 
     move.setCharacterSize(26);
 
     move.setPosition({ 0, 842 });
-    move.setFillColor(peach_beige);
+    move.setFillColor(TBAC::peach_beige);
     move.setString(std::format("Move{:>16}{:>2}", ':', move_count));
 
     game_state.setCharacterSize(26);
     game_state.setPosition({ 0, 816 });
-    game_state.setFillColor(peach_beige);
+    game_state.setFillColor(TBAC::peach_beige);
 
     game_state.setString(get_labels().states[static_cast<int>
         (B_N::Game_State::playing)]);

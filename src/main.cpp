@@ -90,13 +90,13 @@ public:
             auto cm = Confirmation_Menu{ tm.general_buttons(),tm.text_boxes(), window };
             auto im = Input_Menu{ tm.general_buttons(),tm.text_boxes(), window };
 
-            auto c_m = Component_Manager{ { &b,1 },{ &clock,1 },{&mp,1}};
+            auto c_m = Component_Manager{ { &b,1 },{ &clock,1 },{ &mp,1 } };
 
             auto mm = Menu_Manager{ { &em,1 },{ &gsm,1 },{ &cm,1 },{ &im,1 }
             ,{ &window,1 },{ &running,1 } };
 
             auto v1 = std::variant<std::span<BAS::GSB>, std::span<BAS::EMB>
-                , std::span<BAS::CMB>, std::span<MPA::MB >, std::span<BAS::IMB>>{};
+                , std::span<BAS::CMB>, std::span<MPAC::MB >, std::span<BAS::IMB>>{};
 
             auto o1 = overload
             {
@@ -107,7 +107,7 @@ public:
 
                         ,[&, this](std::span<BAS::CMB>) { cm.state_manager(c_m, em,gsm,mm); }
 
-                        ,[&, this](std::span<MPA::MB>) { mp.operator()(mp.clicked_button()
+                        ,[&, this](std::span<MPAC::MB>) { mp.operator()(mp.clicked_button()
                             .front().contents.name); }
 
                          ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm); }

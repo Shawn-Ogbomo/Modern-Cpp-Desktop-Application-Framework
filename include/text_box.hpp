@@ -9,13 +9,15 @@
 #include "../include/state.hpp"
 #include "../include/util.hpp"
 
-namespace
+namespace Text_Box_Aliases_Constants
 {
     constexpr auto character_limit = 3;
     constexpr auto caret_start_pos = sf::Vector2f{ 425.0f, 440.0f };
     constexpr auto cerulean_blue = sf::Color{ 21,73,120 };
     constexpr auto peach_beige = sf::Color{ 236,203,180 };
 };
+
+namespace TBAC = Text_Box_Aliases_Constants;
 
 class Caret : public sf::Drawable
 {
@@ -24,8 +26,8 @@ public:
     {
         internal_clock.stop();
         indicator.setCharacterSize(22);
-        indicator.setPosition(caret_start_pos);
-        indicator.setFillColor(cerulean_blue);
+        indicator.setPosition(TBAC::caret_start_pos);
+        indicator.setFillColor(TBAC::cerulean_blue);
         indicator.rotate(sf::degrees(-11.3f));
     }
 
@@ -49,11 +51,11 @@ public:
 
     Text_Field(sf::RectangleShape) : field{ { 170,30 } }
     {
-        field.setPosition({ caret_start_pos });
-        field.setFillColor(peach_beige);
-        text.setPosition({ caret_start_pos });
+        field.setPosition({ TBAC::caret_start_pos });
+        field.setFillColor(TBAC::peach_beige);
+        text.setPosition({ TBAC::caret_start_pos });
         text.setCharacterSize(26);
-        text.setFillColor(cerulean_blue);
+        text.setFillColor(TBAC::cerulean_blue);
     }
 
     auto caret() & -> Caret& { return internal_caret; }
@@ -76,7 +78,7 @@ private:
 
 struct Prompts
 {
-    std::array <std::string, character_limit> labels{
+    std::array <std::string, TBAC::character_limit> labels{
         "Are You\nSure?",
         "Log Win To\nDatabase?",
         "Enter Alias:"

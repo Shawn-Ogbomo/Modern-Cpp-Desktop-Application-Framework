@@ -9,13 +9,13 @@ auto configure_text(sf::Text& text, std::string_view buf
     text.setString(buf);
 
     text.getShapedGlyphs().empty() ?
-        caret.setPosition(caret_start_pos) : caret.move({ text.getShapedGlyphs()
+        caret.setPosition(TBAC::caret_start_pos) : caret.move({ text.getShapedGlyphs()
             .back().glyph.advance * sign,0 });
 }
 
 auto Text_Field::operator +=(sf::Keyboard::Scancode c) & -> void
 {
-    if (buffer.size() < character_limit)
+    if (buffer.size() < TBAC::character_limit)
     {
         const auto letter = static_cast<int>(c) + 65;
 
@@ -45,7 +45,7 @@ auto configure_text_box(std::string_view text, const sf::RenderWindow& rws
 
     prompt.setString(text);
     prompt.setCharacterSize(26);
-    prompt.setFillColor(peach_beige);
+    prompt.setFillColor(TBAC::peach_beige);
 
     const auto dimensions_prompt = prompt.getGlobalBounds().size;
 
