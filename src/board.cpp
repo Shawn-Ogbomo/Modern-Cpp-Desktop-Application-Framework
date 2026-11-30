@@ -62,7 +62,7 @@ Board::Board(Deck& d) : pos_prev{ R_L::ranks.back() }, mode{ ButtonMode::on }
             card = d.draw();
 
             position_card(card.face(), card.reverse()
-                , rank, index, total_piles);
+                , rank, index, BAC::total_piles);
         }
 
         pos = cards.back().face().getPosition();

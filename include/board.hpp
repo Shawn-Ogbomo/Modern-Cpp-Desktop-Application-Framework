@@ -15,12 +15,14 @@ struct Pile
     sf::Vector2f location;
 };
 
-namespace
+namespace Board_Aliases_Constants
 {
     constexpr auto cards_pile = 4;
     constexpr auto total_piles = 13;
     using Piles = std::array<Pile, total_piles>;
 };
+
+namespace BAC = Board_Aliases_Constants;
 
 class Board : public sf::Drawable
 {
@@ -40,10 +42,10 @@ public:
     auto source_pile() const -> const std::span<const Pile> { return internal_source_pile; }
     auto destination_pile() const -> const std::span<const Pile> { return internal_destination_pile; }
 
-    auto piles() & -> Piles& { return internal_piles; }
+    auto piles() & -> BAC::Piles& { return internal_piles; }
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 private:
-    Piles internal_piles{};
+    BAC::Piles internal_piles{};
     ButtonMode mode{};
     Rank_Lib::Rank pos_prev{};
     std::span<Pile> internal_source_pile;
