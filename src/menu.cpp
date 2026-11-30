@@ -184,7 +184,7 @@ auto confirm_quit(BAS::Confirmation_Buttons::iterator button, Component_Manager&
     {
         em.buttons().back().contents.setting = ButtonMode::off;
         mm.enable_exit_menu();
-        
+
         if (gsm.status() != B_N::Game_State::win)
         {
             gsm.update_game_state(gsm.status(), cm, mm);
@@ -228,7 +228,11 @@ auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void
         disable_menus(mm);
         disable_confirmation_menus(mm);
         mm.enable_exit_menu();
+        return;
     }
+
+    /// TODO: Write record to database
+    /// Enable Database window to show results -- window with up, down, and ok
 }
 
 void Input_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
@@ -298,7 +302,7 @@ void Database_Manager::draw(sf::RenderTarget& target, sf::RenderStates states) c
 
         target.draw(text_box);
         target.draw(mpsb.front());
-        
+
         target.draw(mpsb[static_cast<int>
             (B_N::General::up)]);
 
