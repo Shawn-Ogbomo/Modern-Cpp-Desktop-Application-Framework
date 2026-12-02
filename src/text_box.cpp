@@ -125,6 +125,12 @@ auto Caret::idle() & -> void
     }
 }
 
+auto Text_Field::clear() & -> void
+{
+    buffer.clear();
+    text.setString("");
+}
+
 void Caret::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
     target.draw(indicator);

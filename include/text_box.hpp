@@ -59,6 +59,9 @@ public:
     }
 
     auto caret() & -> Caret& { return internal_caret; }
+    auto clear() & -> void;
+    auto value() const& -> const sf::Text& { return text; }
+
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override
     {
         target.draw(field);
@@ -70,7 +73,6 @@ public:
     auto operator -=(sf::Keyboard::Scancode) & -> void;
 private:
     Caret internal_caret;
-    std::size_t pos{};
     sf::RectangleShape field;
     sf::Text text{ Util::load_font() };
     std::string buffer;

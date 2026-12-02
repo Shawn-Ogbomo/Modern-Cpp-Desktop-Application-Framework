@@ -17,7 +17,6 @@ struct Time_Status : public sf::Drawable
 
     sf::Text date{ Util::load_font() };
     sf::Text elapsed_time{ Util::load_font() };
-    std::string date_today;
 };
 
 #endif // TIME_STATUS_HPP

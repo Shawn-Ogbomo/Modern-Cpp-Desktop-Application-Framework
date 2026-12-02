@@ -3,7 +3,6 @@
 
 #include "../include/time_status.hpp"
 #include "../include/text_box.hpp"
-#include "../include/util.hpp"
 
 namespace chr = std::chrono;
 
