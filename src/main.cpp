@@ -110,7 +110,7 @@ public:
                         ,[&, this](std::span<MPAC::MB>) { mp.operator()(mp.clicked_button()
                             .front().contents.name); }
 
-                         ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm); }
+                         ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm,gsm,ts,db); }
 
                              //,[&, this](std::span<BAS::DBB>) { im.state_manager(c_m); }
             };
@@ -165,7 +165,7 @@ public:
                 };
 
             // run the program as long as the window is open
-            //gsm.update_game_state(B_N::Game_State::win, c_m, mm);
+            gsm.update_game_state(B_N::Game_State::win, c_m, mm);
             while (window.isOpen())
             {
                 if (em.restart())

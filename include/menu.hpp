@@ -17,7 +17,7 @@
 #include "../include/state.hpp"
 #include "../include/text_box.hpp"
 #include "../include/texture_manager.hpp"
-#include "../include/util.hpp"
+#include "../include/time_status.hpp"
 
 namespace Button_Aliases_Constants
 {
@@ -61,6 +61,9 @@ public:
     auto state() & -> ButtonMode& { return menu_properties.mode; };
     auto status() const& -> const Button_Names::Game_State& { return internal_state; }
     auto buttons() & -> BAS::Game_State_Buttons& { return menu_properties.state_buttons; }
+    auto id() const& -> int { return game_id; }
+    auto moves() const& -> int { return move_count; }
+
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
     struct Lose_Condition
@@ -71,8 +74,10 @@ private:
     sf::Text move{ Util::load_font() };
     sf::Text game_id_t{ Util::load_font() };
     sf::Text game_state{ Util::load_font() };
-    std::size_t game_id{};
-    std::size_t move_count{};
+
+    int game_id{};
+    int move_count{};
+
     Button_Names::Game_State internal_state{};
     M_P menu_properties{ ButtonMode::on };
 };
@@ -127,6 +132,66 @@ private:
     M_P menu_properties;
 };
 
+struct Record
+{
+    Record(int id, int mov, const std::string& name
+        , std::string time);
+
+    int game_id{};
+    int moves{};
+
+    std::string alias;
+    std::string elapsed_time;
+     std::string  state{ get_labels().states[static_cast<int>
+        (Button_Names::Game_State::win)].substr(22,4)};
+};
+
+struct Queries
+{
+    std::array<std::string, 3> queries = {
+        std::format(
+        "CREATE TABLE IF NOT EXISTS LEADERBOARD("
+        "alias TEXT NOT NULL,"
+        "game_id INTEGER PRIMARY KEY UNIQUE,"
+        "game_state TEXT NOT NULL,"
+        "elapsed_time TEXT NOT NULL,"
+        "local_time TEXT NOT NULL)")
+
+        ,std::format("SELECT *"
+        "FROM leaderboard"
+        "ORDER BY local_time DESC")
+
+       ,std::format(
+        "INSERT INTO leaderboard"
+        "VALUES({},{},{},{}, {}")
+    };
+};
+
+class Database_Manager : public sf::Drawable
+{
+    using M_P = Menu_Properties<BAS::Database_Buttons, BAS::DBB>;
+public:
+    Database_Manager();  ///Create the table here.. evaluate it against exists table SQLlite command
+
+    auto operator = (Database_Manager&&)
+        -> Database_Manager & = delete;
+
+    operator bool() const { return static_cast<bool>(menu_properties.mode); };
+
+    auto state() & -> ButtonMode& { return menu_properties.mode; };
+    auto clicked_button() & -> std::span<BAS::DBB>& { return menu_properties.spn; }
+    auto connection()const& -> sqlite3** { return conn.get();}
+    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+private:
+    sf::Sprite text_box{ default_texture() };
+    M_P menu_properties;
+    std::unique_ptr<sqlite3*> conn;
+    std::vector<Record> recs;
+};
+
+auto read(Database_Manager& dbm) ->void;
+auto write(const Database_Manager& dbm, const Record& r) ->void;
+
 class Input_Menu : public sf::Drawable
 {
     using M_P = Menu_Properties<BAS::Input_Buttons, BAS::IMB>;
@@ -143,46 +208,17 @@ public:
 
     auto clicked_button() & -> std::span<BAS::IMB>& { return menu_properties.spn; }
     auto buttons() & -> BAS::Input_Buttons& { return menu_properties.state_buttons; }
-    auto state() & -> ButtonMode& { return menu_properties.mode; };
-    auto state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void;
+    auto state() & -> ButtonMode& { return menu_properties.mode; }
+
+    auto state_manager(Component_Manager& cm, Menu_Manager& mm
+        , const Game_State_Menu& gsm, const Time_Status& ts
+        , const Database_Manager& dbm) & ->void;
+
     auto text_box() & -> Input_Box& { return internal_text_box; }
 private:
     Input_Box internal_text_box;
     M_P menu_properties;
 };
-
-struct Record
-{
-    int id{};
-    int moves{};
-    std::string alias;
-    std::string elapsed_time;
-    Button_Names::Game_State state{};
-};
-
-class Database_Manager : public sf::Drawable
-{
-    using M_P = Menu_Properties<BAS::Database_Buttons, BAS::DBB>;
-public:
-    Database_Manager();  ///Create the table here.. evaluate it against exists table SQLlite command
-
-    auto operator = (Database_Manager&&)
-        -> Database_Manager & = delete;
-
-    operator bool() const { return static_cast<bool>(menu_properties.mode); };
-
-    auto state() & -> ButtonMode& { return menu_properties.mode; };
-    auto clicked_button() & -> std::span<BAS::DBB>& { return menu_properties.spn; }
-    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-private:
-    sf::Sprite text_box{ default_texture() };
-    M_P menu_properties;
-    std::unique_ptr<sqlite3*> conn;
-    std::vector<Record> recs;
-};
-
-auto read(Database_Manager& dmb);
-auto write(Database_Manager& dbm);
 
 auto configure_buttons(std::string_view sv1, std::string_view sv2,
     auto& state_buttons, const General_Buttons& gb, auto& text_box, auto button) -> void
