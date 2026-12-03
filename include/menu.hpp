@@ -135,15 +135,15 @@ private:
 struct Record
 {
     Record(int id, int mov, const std::string& name
-        , std::string time);
+        , std::string_view time);
 
     int game_id{};
     int moves{};
 
     std::string alias;
     std::string elapsed_time;
-     std::string  state{ get_labels().states[static_cast<int>
-        (Button_Names::Game_State::win)].substr(22,4)};
+    std::string  state{ get_labels().states[static_cast<int>
+       (Button_Names::Game_State::win)].substr(22,4) };
 };
 
 struct Queries
@@ -180,7 +180,7 @@ public:
 
     auto state() & -> ButtonMode& { return menu_properties.mode; };
     auto clicked_button() & -> std::span<BAS::DBB>& { return menu_properties.spn; }
-    auto connection()const& -> sqlite3** { return conn.get();}
+    auto connection()const& -> sqlite3** { return conn.get(); }
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
     sf::Sprite text_box{ default_texture() };
@@ -189,8 +189,8 @@ private:
     std::vector<Record> recs;
 };
 
-auto read(Database_Manager& dbm) ->void;
-auto write(const Database_Manager& dbm, const Record& r) ->void;
+auto read(Database_Manager& dbm) -> void;
+auto write(const Database_Manager& dbm, const Record& r) -> void;
 
 class Input_Menu : public sf::Drawable
 {

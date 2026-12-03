@@ -212,8 +212,10 @@ auto Confirmation_Menu::state_manager(Component_Manager& cm, Exit_Menu& em,
         : confirm_log_database(found_button, cm, mm);
 }
 
-auto parse_elapsed(std::string& s) -> std::string
+auto parse_elapsed(std::string_view& target) -> std::string
 {
+    auto s = std::string{ target };
+
     auto erased = std::erase_if(s, [](char c) {
         return std::isalpha(c) || isspace(c);
         });
@@ -222,11 +224,11 @@ auto parse_elapsed(std::string& s) -> std::string
 }
 
 Record::Record(int id, int mov, const std::string& name
-    , std::string time) : game_id{ id }, moves{ mov },
+    , std::string_view time) : game_id{ id }, moves{ mov },
     alias{ name }, elapsed_time{ parse_elapsed(time) }
 {
-    if (alias.size() != 3 || elapsed_time.empty() || game_id <= 99999
-        || game_id > 999999 /*    || moves != 52*/)
+    if (alias.size() != TBAC::character_limit || elapsed_time.empty()
+        || game_id <= 99999 || game_id > 999999 /*    || moves != 52*/)
     {
         throw std::invalid_argument{ "Invalid record...\n" };
     }
@@ -374,18 +376,26 @@ auto write(const Database_Manager& dbm, const Record& r) -> void
     ///TODO: Record limit exceeded
     const auto write_query_full = std::format(
         "UPDATE LEADERBOARD"
-        "SET alias ='{}'"
+        " SET alias ='{}'"
         ",game_id ='{}'"
         ",game_state ='{}'"
         ",moves ='{}'"
         ",elapsed_time ='{}'"
         ",local_time = datetime('now', 'localtime')"
-        "WHERE local_time = ("
-        "SELECT min('local_time')"
+        " WHERE local_time = ( SELECT MIN(local_time)"
         "FROM LEADERBOARD)"
         , r.alias, r.game_id, r.state, r.moves, r.elapsed_time);
 
-    sqlite3_prepare_v2(*dbm.connection(), write_query_full.c_str(), -1, &converted_query, nothing);
+    ///TODO: This query is to prevent duplicate ids in the database
+    const auto unique_id_query = std::format(
+        "SELECT * "
+        "FROM LEADERBOARD "
+        "WHERE EXISTS ("
+        "SELECT game_id "
+        "WHERE game_id = '{}')", r.game_id
+    );
+
+    sqlite3_prepare_v2(*dbm.connection(), unique_id_query.c_str(), -1, &converted_query, nothing);
     sqlite3_step(converted_query);
 }
 
