@@ -11,8 +11,9 @@ auto Time_Status::update(const sf::Clock& c) & -> void
     const auto elapsed = chr::hh_mm_ss{ c.getElapsedTime().toDuration() };
 
     elapsed_time.setString(std::format(
-        "Elapsed Time: {}:{}:{} "
-        , elapsed.hours(), elapsed.minutes(), elapsed.seconds()));
+        "Elapsed Time: {}:{}:{}"
+        , elapsed.hours(), elapsed.minutes()
+        , elapsed.seconds()));
 
     date.setString(Util::date_time());
 }

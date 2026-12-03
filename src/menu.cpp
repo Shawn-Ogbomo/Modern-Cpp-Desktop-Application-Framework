@@ -212,6 +212,26 @@ auto Confirmation_Menu::state_manager(Component_Manager& cm, Exit_Menu& em,
         : confirm_log_database(found_button, cm, mm);
 }
 
+auto parse_elapsed(std::string& s) -> std::string
+{
+    auto erased = std::erase_if(s, [](char c) {
+        return std::isalpha(c) || isspace(c);
+        });
+
+    return s.substr(1, s.size());
+}
+
+Record::Record(int id, int mov, const std::string& name
+    , std::string time) : game_id{ id }, moves{ mov },
+    alias{ name }, elapsed_time{ parse_elapsed(time) }
+{
+    if (alias.size() != 3 || elapsed_time.empty() || game_id <= 99999
+        || game_id > 999999 /*    || moves != 52*/)
+    {
+        throw std::invalid_argument{ "Invalid record...\n" };
+    }
+}
+
 Input_Menu::Input_Menu(const General_Buttons& gb, sf::Sprite& tb
     , const sf::RenderWindow& rws) : internal_text_box{ get_prompts().labels.back(),tb,
     rws, sf::RectangleShape{} }
@@ -220,19 +240,43 @@ Input_Menu::Input_Menu(const General_Buttons& gb, sf::Sprite& tb
         , gb, internal_text_box, B_N::Confirm_Input::cancel);
 }
 
-auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void
+auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm
+    , const Game_State_Menu& gsm, const Time_Status& ts
+    , const Database_Manager& dbm) & ->void
 {
-    if (const auto& cancel = buttons().front())
+    if (const auto& cancel = buttons().front(); cancel)
     {
+        text_box().field().clear();
         disable_components(cm);
         disable_menus(mm);
         disable_confirmation_menus(mm);
         mm.enable_exit_menu();
         return;
     }
+    ///TODO: Why do I need to an toansistring here?
 
-    /// TODO: Write record to database
-    /// Enable Database window to show results -- window with up, down, and ok
+    try
+    {
+        Record r{ gsm.id(),gsm.moves()
+        ,text_box().field().value().getString().toAnsiString()
+        ,ts.elapsed_time.getString().toAnsiString() };
+
+        write(dbm, r);
+    }
+    catch (const std::invalid_argument&)
+    {
+        disable_menus(mm);
+        mm.enable_input_menu();
+
+        text_box().field().clear();
+        text_box().field().caret().symbol()
+            .setPosition(TBAC::caret_start_pos);
+        return;
+    }
+
+    disable_menus(mm);
+    /// TODO: Enable the database menu
+    //enable_database_menu();
 }
 
 void Input_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
@@ -265,8 +309,14 @@ Database_Manager::Database_Manager() :conn{ std::make_unique<sqlite3*>() }
         "alias TEXT NOT NULL,"
         "game_id INTEGER PRIMARY KEY UNIQUE,"
         "game_state TEXT NOT NULL,"
+        "moves TEXT NOT NULL,"
         "elapsed_time TEXT NOT NULL,"
         "local_time TEXT NOT NULL)");
+
+    const auto read_query = std::format(
+        "SELECT *"
+        "FROM leaderboard"
+        "ORDER BY local_time DESC");
 
     ///Construct a query to read, write, and sort by date -- order by.
     /// with write if the database is full -- 20 records, overwrite the oldest record
@@ -292,6 +342,51 @@ Database_Manager::Database_Manager() :conn{ std::make_unique<sqlite3*>() }
 
     /// Executes query and advances the pointer.
     sqlite3_step(converted_create_query);
+}
+
+auto read(Database_Manager& dbm) -> void
+{
+    /// TODO: SELECT ALL FROM TABLE
+    /// Order by date greatest to least descending by date
+    /// get them into the vector recs
+}
+
+auto write(const Database_Manager& dbm, const Record& r) -> void
+{
+    ///TODO: If record limit exceeded, overwrite the oldest record with the new one
+    ///max 20 records
+    /// add new record to database
+    /// container of recs needs to be sorted by date as well before displaying
+    /// sort the recs before reading
+
+    ///Created query is compiled here.
+    sqlite3_stmt* converted_query{};
+
+    ///End of last query goes here,
+    const char** nothing{};
+
+    ///TODO: Record limit not exceeded
+    const auto write_query = std::format(
+        "INSERT INTO LEADERBOARD "
+        "VALUES('{}','{}','{}','{}','{}', datetime('now', 'localtime'))"
+        , r.alias, r.game_id, r.state, r.moves, r.elapsed_time);
+
+    ///TODO: Record limit exceeded
+    const auto write_query_full = std::format(
+        "UPDATE LEADERBOARD"
+        "SET alias ='{}'"
+        ",game_id ='{}'"
+        ",game_state ='{}'"
+        ",moves ='{}'"
+        ",elapsed_time ='{}'"
+        ",local_time = datetime('now', 'localtime')"
+        "WHERE local_time = ("
+        "SELECT min('local_time')"
+        "FROM LEADERBOARD)"
+        , r.alias, r.game_id, r.state, r.moves, r.elapsed_time);
+
+    sqlite3_prepare_v2(*dbm.connection(), write_query_full.c_str(), -1, &converted_query, nothing);
+    sqlite3_step(converted_query);
 }
 
 void Database_Manager::draw(sf::RenderTarget& target, sf::RenderStates states) const
