@@ -86,7 +86,7 @@ public:
             auto ts = Time_Status{};
 
             auto em = Exit_Menu{ tm.general_buttons() };
-            auto gsm = Game_State_Menu{ tm.general_buttons() };
+            auto gsm = Game_State_Menu{ tm.general_buttons(),db };
             auto cm = Confirmation_Menu{ tm.general_buttons(),tm.text_boxes(), window };
             auto im = Input_Menu{ tm.general_buttons(),tm.text_boxes(), window };
 

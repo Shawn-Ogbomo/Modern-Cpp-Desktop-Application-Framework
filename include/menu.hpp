@@ -22,6 +22,7 @@
 namespace Button_Aliases_Constants
 {
     constexpr auto limit = 2;
+    constexpr auto record_limit = 30;
 
     using CMB = Button <Button_Names::Confirm>;
     using IMB = Button <Button_Names::Confirm_Input>;
@@ -38,11 +39,49 @@ namespace Button_Aliases_Constants
 
 namespace BAS = Button_Aliases_Constants;
 
+struct Record
+{
+    Record(int id, int mov, std::string_view name
+        , std::string_view time);
+
+    int game_id{};
+    int moves{};
+
+    std::string alias;
+    std::string elapsed_time;
+    std::string  state{ get_labels().states[static_cast<int>
+       (Button_Names::Game_State::win)].substr(22,4) };
+};
+
+class Database_Manager : public sf::Drawable
+{
+    using M_P = Menu_Properties<BAS::Database_Buttons, BAS::DBB>;
+public:
+    Database_Manager();
+
+    auto operator = (Database_Manager&&)
+        -> Database_Manager & = delete;
+
+    operator bool() const { return static_cast<bool>(menu_properties.mode); };
+
+    auto state() & -> ButtonMode& { return menu_properties.mode; };
+    auto clicked_button() & -> std::span<BAS::DBB>& { return menu_properties.spn; }
+    auto connection()const& -> sqlite3** { return conn.get(); }
+    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+private:
+    M_P menu_properties;
+    std::deque<Record> recs;
+    std::unique_ptr<sqlite3*> conn;
+    sf::Sprite text_box{ default_texture() };
+};
+
+auto write(const Database_Manager& dbm, const Record& r) -> void;
+
 class Game_State_Menu : public sf::Drawable
 {
     using M_P = Menu_Properties<BAS::Game_State_Buttons, BAS::GSB>;
 public:
-    explicit  Game_State_Menu(const General_Buttons& gb);
+    explicit  Game_State_Menu(const General_Buttons& gb, const Database_Manager& dbm);
 
     auto operator = (Game_State_Menu&&)
         -> Game_State_Menu & = delete;
@@ -131,66 +170,6 @@ private:
     Text_Box internal_text_box;
     M_P menu_properties;
 };
-
-struct Record
-{
-    Record(int id, int mov, const std::string& name
-        , std::string_view time);
-
-    int game_id{};
-    int moves{};
-
-    std::string alias;
-    std::string elapsed_time;
-    std::string  state{ get_labels().states[static_cast<int>
-       (Button_Names::Game_State::win)].substr(22,4) };
-};
-
-struct Queries
-{
-    std::array<std::string, 3> queries = {
-        std::format(
-        "CREATE TABLE IF NOT EXISTS LEADERBOARD("
-        "alias TEXT NOT NULL,"
-        "game_id INTEGER PRIMARY KEY UNIQUE,"
-        "game_state TEXT NOT NULL,"
-        "elapsed_time TEXT NOT NULL,"
-        "local_time TEXT NOT NULL)")
-
-        ,std::format("SELECT *"
-        "FROM leaderboard"
-        "ORDER BY local_time DESC")
-
-       ,std::format(
-        "INSERT INTO leaderboard"
-        "VALUES({},{},{},{}, {}")
-    };
-};
-
-class Database_Manager : public sf::Drawable
-{
-    using M_P = Menu_Properties<BAS::Database_Buttons, BAS::DBB>;
-public:
-    Database_Manager();  ///Create the table here.. evaluate it against exists table SQLlite command
-
-    auto operator = (Database_Manager&&)
-        -> Database_Manager & = delete;
-
-    operator bool() const { return static_cast<bool>(menu_properties.mode); };
-
-    auto state() & -> ButtonMode& { return menu_properties.mode; };
-    auto clicked_button() & -> std::span<BAS::DBB>& { return menu_properties.spn; }
-    auto connection()const& -> sqlite3** { return conn.get(); }
-    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-private:
-    sf::Sprite text_box{ default_texture() };
-    M_P menu_properties;
-    std::unique_ptr<sqlite3*> conn;
-    std::vector<Record> recs;
-};
-
-auto read(Database_Manager& dbm) -> void;
-auto write(const Database_Manager& dbm, const Record& r) -> void;
 
 class Input_Menu : public sf::Drawable
 {

@@ -1,4 +1,5 @@
 #include <format>
+#include <string>
 
 #include "../include/menu.hpp"
 
@@ -6,13 +7,15 @@ namespace B_N = Button_Names;
 namespace rng = std::ranges;
 namespace BAS = Button_Aliases_Constants;
 
+using rnd = Random_Number_Gen;
+
 using namespace std::string_view_literals;
+using namespace std::string_literals;
 
-Game_State_Menu::Game_State_Menu(const General_Buttons& gb)
-    : internal_state{ B_N::Game_State::playing }
+Game_State_Menu::Game_State_Menu(const General_Buttons& gb, const Database_Manager& dbm)
+    : internal_state{ B_N::Game_State::playing }, game_id{ rnd{ 100'000,999'999 }
+    .random_number() }
 {
-    game_id = Random_Number_Gen{ 100'000,999'999 }.random_number();
-
     menu_properties.state_buttons.front()
         = { gb.textures(),B_N::Game_State::paused,{ 417,800 }, "Pause" };
 
@@ -216,19 +219,20 @@ auto parse_elapsed(std::string_view& target) -> std::string
 {
     auto s = std::string{ target };
 
-    auto erased = std::erase_if(s, [](char c) {
+    std::erase_if(s, [](char c) {
         return std::isalpha(c) || isspace(c);
         });
 
     return s.substr(1, s.size());
 }
 
-Record::Record(int id, int mov, const std::string& name
+Record::Record(int id, int mov, std::string_view name
     , std::string_view time) : game_id{ id }, moves{ mov },
-    alias{ name }, elapsed_time{ parse_elapsed(time) }
+    alias{ name }, elapsed_time{ time }
 {
     if (alias.size() != TBAC::character_limit || elapsed_time.empty()
-        || game_id <= 99999 || game_id > 999999 /*    || moves != 52*/)
+        || game_id <= 99999 || game_id > 999999
+        || moves != BAC::cards_pile * BAC::total_piles)
     {
         throw std::invalid_argument{ "Invalid record...\n" };
     }
@@ -255,7 +259,6 @@ auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm
         mm.enable_exit_menu();
         return;
     }
-    ///TODO: Why do I need to an toansistring here?
 
     try
     {
@@ -293,89 +296,102 @@ void Input_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
 
 Database_Manager::Database_Manager() :conn{ std::make_unique<sqlite3*>() }
 {
-    /// TODO: open a database connection
-    /// Create a table, if it exists sqlite won't create it.
-    /// Try implementing a user-defined delete to avoid calling close() on the database connection explicitly.
-
-    ///TODO: Don't use a raw path for parameter 1.
     if (const auto fail = sqlite3_open("../../../../data/data.db", &(*conn)); fail)
     {
-        /// TODO:Throw an exception...
-        /// Provide a meaningful diagnostic. Use std::Path
         throw std::invalid_argument{ "Invalid File...\n" };
     }
 
-    ///TODO: Prepare SQLite commands by converting them to byte code before use.
-    const auto create_query = std::format(
-        "CREATE TABLE IF NOT EXISTS LEADERBOARD("
-        "alias TEXT NOT NULL,"
-        "game_id INTEGER PRIMARY KEY UNIQUE,"
-        "game_state TEXT NOT NULL,"
-        "moves TEXT NOT NULL,"
-        "elapsed_time TEXT NOT NULL,"
-        "local_time TEXT NOT NULL)");
+    const auto& create_table = [&, this]
+        {
+            const auto create = std::format(
+                "CREATE TABLE IF NOT EXISTS leaderboard("
+                "alias TEXT NOT NULL,"
+                "game_id INTEGER PRIMARY KEY UNIQUE,"
+                "game_state TEXT NOT NULL,"
+                "moves INTEGER NOT NULL,"
+                "elapsed_time TEXT NOT NULL,"
+                "local_time TEXT NOT NULL)");
 
-    const auto read_query = std::format(
-        "SELECT *"
-        "FROM leaderboard"
-        "ORDER BY local_time DESC");
+            sqlite3_stmt* create_query{};
 
-    ///Construct a query to read, write, and sort by date -- order by.
-    /// with write if the database is full -- 20 records, overwrite the oldest record
-    /// create another query to sort the database by date.
-    /// Date should be YY/MM/DD it will be easier to sort this way -- year num, month num 00 Jan is 1st since it is 01
-    ///Dec is last since it is 12
-    ///write your query to the database using your time status local time to help then parse it?
+            sqlite3_prepare_v2(*conn, create.c_str(), -1
+                , &create_query, nullptr);
 
-    ///When writing a record to database validate the alias against duplicates.
+            sqlite3_step(create_query);
+            sqlite3_finalize(create_query);
+        };
 
-    ///Create a function to store all of your queries, compile, and execute them.
+    const auto& read = [&, this]
+        {
+            const auto select_sort = std::format(
+                "SELECT *"
+                "FROM leaderboard "
+                "ORDER BY local_time DESC");
 
-    ///Create query is compiled here.
-    sqlite3_stmt* converted_create_query{};
+            sqlite3_stmt* select_sort_query{};
 
-    ///End of last query goes here,
-    const char** nothing{};
+            sqlite3_prepare_v2(*conn, select_sort.c_str(), -1
+                , &select_sort_query, nullptr);
 
-    /// Returns 26. The if file is empty and not in SQLite format.
-    /// Don't create the file yourself.
+            sqlite3_step(select_sort_query);
 
-    sqlite3_prepare_v2(*conn, create_query.c_str(), -1, &converted_create_query, nothing);
+            const auto count
+                = "SELECT COUNT(*) FROM leaderboard"s;
 
-    /// Executes query and advances the pointer.
-    sqlite3_step(converted_create_query);
-}
+            sqlite3_stmt* count_query{};
 
-auto read(Database_Manager& dbm) -> void
-{
-    /// TODO: SELECT ALL FROM TABLE
-    /// Order by date greatest to least descending by date
-    /// get them into the vector recs
+            sqlite3_prepare_v2(*conn, count.c_str(), -1
+                , &count_query, nullptr);
+            sqlite3_step(count_query);
+
+            auto fields = std::array<std::string_view, 6>{};
+
+            const auto cols = sqlite3_column_count(select_sort_query);
+            const auto row_limit = sqlite3_column_int(count_query, 0);
+
+            for (auto i = 0; i < row_limit; ++i)
+            {
+                for (auto j = 0; j < cols; ++j)
+                {
+                    const auto field = sqlite3_column_text(select_sort_query, j);
+                    fields[j] = (reinterpret_cast<const char*>(field));
+                }
+
+                const auto& [alias, game_id, game_state, moves
+                    , elapsed_t, local_t] = fields;
+
+                recs.push_back({ Util::s_to_i(game_id), Util::s_to_i(moves)
+                    , alias, elapsed_t });
+
+                sqlite3_step(select_sort_query);
+            }
+
+            sqlite3_finalize(count_query);
+            sqlite3_finalize(select_sort_query);
+        };
+
+    create_table();
+    read();
 }
 
 auto write(const Database_Manager& dbm, const Record& r) -> void
 {
     ///TODO: If record limit exceeded, overwrite the oldest record with the new one
-    ///max 20 records
+    ///max 30 records
     /// add new record to database
-    /// container of recs needs to be sorted by date as well before displaying
-    /// sort the recs before reading
 
     ///Created query is compiled here.
     sqlite3_stmt* converted_query{};
 
-    ///End of last query goes here,
-    const char** nothing{};
-
     ///TODO: Record limit not exceeded
     const auto write_query = std::format(
-        "INSERT INTO LEADERBOARD "
+        "INSERT INTO leaderboard "
         "VALUES('{}','{}','{}','{}','{}', datetime('now', 'localtime'))"
         , r.alias, r.game_id, r.state, r.moves, r.elapsed_time);
 
     ///TODO: Record limit exceeded
     const auto write_query_full = std::format(
-        "UPDATE LEADERBOARD"
+        "UPDATE leaederboard"
         " SET alias ='{}'"
         ",game_id ='{}'"
         ",game_state ='{}'"
@@ -383,19 +399,12 @@ auto write(const Database_Manager& dbm, const Record& r) -> void
         ",elapsed_time ='{}'"
         ",local_time = datetime('now', 'localtime')"
         " WHERE local_time = ( SELECT MIN(local_time)"
-        "FROM LEADERBOARD)"
+        "FROM leaderboard)"
         , r.alias, r.game_id, r.state, r.moves, r.elapsed_time);
 
-    ///TODO: This query is to prevent duplicate ids in the database
-    const auto unique_id_query = std::format(
-        "SELECT * "
-        "FROM LEADERBOARD "
-        "WHERE EXISTS ("
-        "SELECT game_id "
-        "WHERE game_id = '{}')", r.game_id
-    );
+    sqlite3_prepare_v2(*dbm.connection(), write_query_full.c_str(), -1
+        , &converted_query, nullptr);
 
-    sqlite3_prepare_v2(*dbm.connection(), unique_id_query.c_str(), -1, &converted_query, nothing);
     sqlite3_step(converted_query);
 }
 
