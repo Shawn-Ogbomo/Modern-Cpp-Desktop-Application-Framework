@@ -27,3 +27,13 @@ auto Util::allocate(Pile& stack)
     auto& [state, card, rank, pos] = stack;
     std::ranges::fill_n(std::back_inserter(card), BAC::cards_pile, Card{});
 }
+
+auto Util::s_to_i(std::string_view target) -> int
+{
+    auto result = 0;
+
+    std::from_chars(target.data(), target.data()
+        + target.size(), result);
+
+    return result;
+}
