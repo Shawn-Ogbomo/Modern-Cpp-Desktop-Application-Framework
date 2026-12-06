@@ -67,6 +67,7 @@ public:
     auto state() & -> ButtonMode& { return menu_properties.mode; };
     auto clicked_button() & -> std::span<BAS::DBB>& { return menu_properties.spn; }
     auto connection()const& -> sqlite3** { return conn.get(); }
+    auto records()const& -> const std::deque<Record>& { return recs; }
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
     M_P menu_properties;
