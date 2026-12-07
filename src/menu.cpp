@@ -7,14 +7,12 @@ namespace B_N = Button_Names;
 namespace rng = std::ranges;
 namespace BAS = Button_Aliases_Constants;
 
-using rnd = Random_Number_Gen;
-
 using namespace std::string_view_literals;
 using namespace std::string_literals;
 
 Game_State_Menu::Game_State_Menu(const General_Buttons& gb, const Database_Manager& dbm)
-    : internal_state{ B_N::Game_State::playing }, game_id{ rnd{ 100'000,999'999 }
-    .random_number() }
+    : internal_state{ B_N::Game_State::playing }, game_id{ unique_num(100'000,999'999
+        ,dbm.records()) }
 {
     menu_properties.state_buttons.front()
         = { gb.textures(),B_N::Game_State::paused,{ 417,800 }, "Pause" };
@@ -219,16 +217,18 @@ auto parse_elapsed(std::string_view& target) -> std::string
 {
     auto s = std::string{ target };
 
-    std::erase_if(s, [](char c) {
-        return std::isalpha(c) || isspace(c);
-        });
+    if (const auto erased_characters = std::erase_if(s, [](char c) {
+        return std::isalpha(c) || isspace(c); }))
+    {
+        return s.substr(1, s.size());
+    }
 
-    return s.substr(1, s.size());
+    return s;
 }
 
-Record::Record(int id, int mov, std::string_view name
-    , std::string_view time) : game_id{ id }, moves{ mov },
-    alias{ name }, elapsed_time{ time }
+Record::Record(int id, int mov, std::string_view name, std::string_view elapsed_t
+    , std::string_view local_t) : game_id{ id }, moves{ mov }, alias{ name }
+    , elapsed_time{ parse_elapsed(elapsed_t) }, local_time{ local_t }
 {
     if (alias.size() != TBAC::character_limit || elapsed_time.empty()
         || game_id <= 99999 || game_id > 999999
@@ -264,7 +264,8 @@ auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm
     {
         Record r{ gsm.id(),gsm.moves()
         ,text_box().field().value().getString().toAnsiString()
-        ,ts.elapsed_time.getString().toAnsiString() };
+        ,ts.elapsed_time.getString().toAnsiString()
+            , Util::date_time().erase(0,6) };
 
         write(dbm, r);
     }
@@ -360,8 +361,9 @@ Database_Manager::Database_Manager() :conn{ std::make_unique<sqlite3*>() }
                 const auto& [alias, game_id, game_state, moves
                     , elapsed_t, local_t] = fields;
 
-                recs.push_back({ Util::s_to_i(game_id), Util::s_to_i(moves)
-                    , alias, elapsed_t });
+                recs.push_back({ Util::s_to_i(game_id.data(), game_id.data()
+                    + game_id.size()), Util::s_to_i(moves.data(), moves.data()
+                        + moves.size()), alias, elapsed_t, local_t });
 
                 sqlite3_step(select_sort_query);
             }
@@ -380,32 +382,32 @@ auto write(const Database_Manager& dbm, const Record& r) -> void
     ///max 30 records
     /// add new record to database
 
-    ///Created query is compiled here.
-    sqlite3_stmt* converted_query{};
+    sqlite3_stmt* insert_query{};
 
     ///TODO: Record limit not exceeded
-    const auto write_query = std::format(
+    const auto insert = std::format(
         "INSERT INTO leaderboard "
-        "VALUES('{}','{}','{}','{}','{}', datetime('now', 'localtime'))"
-        , r.alias, r.game_id, r.state, r.moves, r.elapsed_time);
+        "VALUES('{}','{}','{}','{}','{}','{}')"
+        , r.alias, r.game_id, r.state
+        , r.moves, r.elapsed_time, r.local_time);
 
     ///TODO: Record limit exceeded
-    const auto write_query_full = std::format(
+    const auto insert_full = std::format(
         "UPDATE leaederboard"
         " SET alias ='{}'"
         ",game_id ='{}'"
         ",game_state ='{}'"
         ",moves ='{}'"
         ",elapsed_time ='{}'"
-        ",local_time = datetime('now', 'localtime')"
+        ",local_time = '{}'"
         " WHERE local_time = ( SELECT MIN(local_time)"
         "FROM leaderboard)"
-        , r.alias, r.game_id, r.state, r.moves, r.elapsed_time);
+        , r.alias, r.game_id, r.state, r.moves, r.elapsed_time, r.local_time);
 
-    sqlite3_prepare_v2(*dbm.connection(), write_query_full.c_str(), -1
-        , &converted_query, nullptr);
+    sqlite3_prepare_v2(*dbm.connection(), insert.c_str(), -1
+        , &insert_query, nullptr);
 
-    sqlite3_step(converted_query);
+    sqlite3_step(insert_query);
 }
 
 void Database_Manager::draw(sf::RenderTarget& target, sf::RenderStates states) const

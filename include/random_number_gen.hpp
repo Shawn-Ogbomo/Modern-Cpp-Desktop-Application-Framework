@@ -2,6 +2,7 @@
 #define  RANDOM_NUMBER_GEN_HPP
 
 #include <random>
+#include <concepts>
 
 class Random_Number_Gen
 {
@@ -25,5 +26,34 @@ private:
     std::uniform_int_distribution<> dst{};
     std::array<int, std::mt19937::state_size> seed_data{};
 };
+
+using rnd = Random_Number_Gen;
+
+/// TODO: Use this in the templated arugment vals
+///finish later.
+//template <typename T>
+//concept is_container_type
+//= std::is_copy_constructible_v<T>
+//&& std::is_destructible_v<T>;
+
+auto unique_num(int min, int max
+    , const auto& vals) -> int
+{
+    auto gen = rnd{ min,max };
+
+    auto id = gen.random_number();
+
+    const auto& duplicates = [&id](auto v) ->bool
+        {
+            return static_cast<int>(v) == id;
+        };
+
+    while (std::ranges::any_of(vals, duplicates))
+    {
+        id = gen.random_number();
+    }
+
+    return id;
+}
 
 #endif // RANDOM_NUMBER_GEN_HPP

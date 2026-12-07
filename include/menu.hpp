@@ -42,13 +42,16 @@ namespace BAS = Button_Aliases_Constants;
 struct Record
 {
     Record(int id, int mov, std::string_view name
-        , std::string_view time);
+        , std::string_view elapsed_t, std::string_view local_t);
+
+    explicit operator int() const { return game_id; }
 
     int game_id{};
     int moves{};
 
     std::string alias;
     std::string elapsed_time;
+    std::string local_time;
     std::string  state{ get_labels().states[static_cast<int>
        (Button_Names::Game_State::win)].substr(22,4) };
 };
