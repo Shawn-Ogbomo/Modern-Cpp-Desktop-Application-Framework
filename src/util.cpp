@@ -18,7 +18,7 @@ auto Util::date_time() -> std::string
         std::chrono::system_clock::now()
     };
 
-    return std::format("Date: {:%a:%b:%d:%y %I:%M %p}", time_now.get_local_time());
+    return std::format("Date: {:%Y-%m-%d %H:%M:%OS}", time_now.get_local_time());
 }
 
 auto Util::allocate(Pile& stack)
@@ -28,12 +28,11 @@ auto Util::allocate(Pile& stack)
     std::ranges::fill_n(std::back_inserter(card), BAC::cards_pile, Card{});
 }
 
-auto Util::s_to_i(std::string_view target) -> int
+auto Util::s_to_i(const char* target_src, const char* target_dst) -> int
 {
     auto result = 0;
 
-    std::from_chars(target.data(), target.data()
-        + target.size(), result);
+    std::from_chars(target_src, target_dst, result);
 
     return result;
 }

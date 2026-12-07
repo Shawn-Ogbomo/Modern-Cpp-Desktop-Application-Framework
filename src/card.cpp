@@ -2,6 +2,7 @@
 
 #include "../include/card.hpp"
 #include "../include/suit.hpp"
+#include "../include/util.hpp"
 
 Card::Card(std::string_view card_name, const sf::Texture& f, const sf::Texture& re, Card_State st)
     : internal_face{ f }, internal_reverse{ re }, internal_state{ st }
@@ -12,12 +13,10 @@ Card::Card(std::string_view card_name, const sf::Texture& f, const sf::Texture& 
     const auto& [suite_name, value] = (*suits.find(card_name.substr(pos_suite_name_begin, count)));
 
     suit = value;
-    auto result = 0;
 
-    std::from_chars(card_name.data() + (card_name.find_last_of("-") + 1), card_name.data() 
-        + card_name.size(), result);
-
-    internal_rank = static_cast<Rank_Lib::Rank>(result);
+    internal_rank = static_cast<Rank_Lib::Rank>(Util::s_to_i(card_name.data()
+        + (card_name.find_last_of("-") + 1), card_name.data()
+        + card_name.size()));
 }
 
 void Card::draw(sf::RenderTarget& target, sf::RenderStates states) const
