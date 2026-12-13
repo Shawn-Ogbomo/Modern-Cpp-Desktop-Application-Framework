@@ -324,19 +324,21 @@ auto write(Database& db, Record&& r) -> void
     constexpr auto query_pos = BAS::query_limit - 1;
     auto insert_query = &db.statements()[query_pos];
 
-    if (db.full())
-    {
-        db.records().pop_back();
-        db.records().push_front(std::move(r));
+    const auto& query_string = [&]()-> const std::string&
+        {
+            if (db.full())
+            {
+                db.records().pop_back();
+                return insert_full;
+            }
 
-        sqlite3_prepare_v2(*db.connection(), insert_full.c_str(), -1, insert_query, nullptr);
-        sqlite3_step(*insert_query);
-        sqlite3_finalize(*insert_query);
-        return;
-    }
+            return insert;
+        };
+
+    sqlite3_prepare_v2(*db.connection(), query_string().c_str()
+        , -1, insert_query, nullptr);
 
     db.records().push_front(std::move(r));
-    sqlite3_prepare_v2(*db.connection(), insert.c_str(), -1, insert_query, nullptr);
     sqlite3_step(*insert_query);
     sqlite3_finalize(*insert_query);
 }
