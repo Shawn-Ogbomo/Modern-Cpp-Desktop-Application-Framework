@@ -51,7 +51,7 @@ target_include_directories(main PRIVATE src)
 if(MSVC)
     target_compile_options(main PRIVATE /W4 /permissive-)
     target_compile_options(main PRIVATE /external:W0)
-    
+
     # --- AUTOMATED C++ CORE GUIDELINES CHECKING ---
     # This instructs MSVC to execute the C++ Core Check ruleset during the build phase
     set_target_properties(main PROPERTIES
