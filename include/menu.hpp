@@ -48,8 +48,12 @@ struct Record
         , std::string_view elapsed_t, std::string_view local_t);
 
     explicit operator int() const { return game_id; }
-    /// TODO: Come back here.
-    explicit operator std::string() {}
+
+    explicit operator std::string()
+    {
+        return std::format("{},{},{},{},{}", alias, game_id, state
+            , elapsed_time, local_time);
+    }
 
     int game_id{};
     int moves{};
