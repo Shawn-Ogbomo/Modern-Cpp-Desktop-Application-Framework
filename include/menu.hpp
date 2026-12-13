@@ -105,7 +105,6 @@ private:
 
 auto write(Database& db, Record&& r) -> void;
 
-///TODO: This should have drawable recs of sf::Text
 class Database_Menu : public sf::Drawable
 {
     using M_P = Menu_Properties<BAS::Database_Buttons, BAS::DMB>;

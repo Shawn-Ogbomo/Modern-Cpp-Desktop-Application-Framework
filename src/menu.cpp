@@ -403,14 +403,17 @@ queries{ new sqlite3_stmt * [BAS::query_limit] {},finalize }, query_strings{ ini
 
     auto fields = std::array<std::string_view, 6>{};
 
-    const auto cols = sqlite3_column_count(queries.get()[1]);
-    const auto row_limit = sqlite3_column_int(queries.get()[2], 0);
+    constexpr auto select_sort = 1;
+    constexpr auto count = 2;
+
+    const auto cols = sqlite3_column_count(queries.get()[select_sort]);
+    const auto row_limit = sqlite3_column_int(queries.get()[count], 0);
 
     for (auto i = 0; i < row_limit; ++i)
     {
         for (auto j = 0; j < cols; ++j)
         {
-            const auto field = sqlite3_column_text(queries.get()[1], j);
+            const auto field = sqlite3_column_text(queries.get()[select_sort], j);
             fields[j] = (reinterpret_cast<const char*>(field));
         }
 
@@ -421,6 +424,6 @@ queries{ new sqlite3_stmt * [BAS::query_limit] {},finalize }, query_strings{ ini
     + game_id.size()), Util::s_to_i(moves.data(), moves.data()
         + moves.size()), alias, elapsed_t, local_t });
 
-        sqlite3_step(queries.get()[1]);
+        sqlite3_step(queries.get()[select_sort]);
     }
 }
