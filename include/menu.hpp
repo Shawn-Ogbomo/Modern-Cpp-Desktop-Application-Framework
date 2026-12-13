@@ -8,6 +8,7 @@
 #include <ranges>
 #include <string>
 #include <vector>
+#include <memory>
 
 #include "../include/button.hpp"
 #include "../include/component_manager.hpp"
@@ -23,21 +24,23 @@ namespace Button_Aliases_Constants
 {
     constexpr auto limit = 2;
     constexpr auto record_limit = 30;
+    constexpr auto query_limit = 4;
 
     using CMB = Button <Button_Names::Confirm>;
     using IMB = Button <Button_Names::Confirm_Input>;
     using GSB = Button <Button_Names::Game_State>;
     using EMB = Button < Button_Names::Exit>;
-    using DBB = Button <Button_Names::General>;
+    using DMB = Button <Button_Names::General>;
 
     using Game_State_Buttons = std::array<GSB, limit>;
     using Confirmation_Buttons = std::array<CMB, limit>;
     using Exit_Buttons = std::array<EMB, limit>;
     using Input_Buttons = std::array<IMB, limit>;
-    using Database_Buttons = std::array<DBB, limit + 1>;
+    using Database_Buttons = std::array<DMB, limit + 1>;
 };
 
 namespace BAS = Button_Aliases_Constants;
+namespace rng = std::ranges;
 
 struct Record
 {
@@ -45,6 +48,8 @@ struct Record
         , std::string_view elapsed_t, std::string_view local_t);
 
     explicit operator int() const { return game_id; }
+    /// TODO: Come back here.
+    explicit operator std::string() {}
 
     int game_id{};
     int moves{};
@@ -56,39 +61,69 @@ struct Record
        (Button_Names::Game_State::win)].substr(22,4) };
 };
 
-class Database_Manager : public sf::Drawable
-{
-    using M_P = Menu_Properties<BAS::Database_Buttons, BAS::DBB>;
-public:
-    Database_Manager();
+inline  const auto& disconnect = [](sqlite3** connection) ->void
+    {
+        sqlite3_close(*connection);
+        delete connection;
+    };
 
-    auto operator = (Database_Manager&&)
-        -> Database_Manager & = delete;
+inline  const auto& finalize = [](sqlite3_stmt** queries) ->void
+    {
+        for (auto i = 0; i < BAS::query_limit; ++i)
+        {
+            sqlite3_finalize(queries[i]);
+        }
+
+        delete[] queries;
+    };
+
+class Database
+{
+public:
+    Database();
+
+    Database(Database&&) = default;
+
+    auto operator = (Database&&)
+        -> Database & = default;
+
+    auto full()const& -> bool { return recs.size() == BAS::record_limit; }
+    auto connection() const& -> sqlite3** { return conn.get(); }
+    auto statements() const& -> sqlite3_stmt** { return queries.get(); }
+    auto records() const& ->const std::deque<Record>& { return recs; }
+    auto records() & ->std::deque<Record>& { return recs; }
+private:
+    std::deque<Record> recs;
+    std::unique_ptr<sqlite3*, decltype(disconnect)> conn;
+    std::unique_ptr<sqlite3_stmt*, decltype(finalize)> queries;
+    std::array<std::string, 3> query_strings;
+};
+
+auto write(Database& db, Record&& r) -> void;
+
+///TODO: This should have drawable recs of sf::Text
+class Database_Menu : public sf::Drawable
+{
+    using M_P = Menu_Properties<BAS::Database_Buttons, BAS::DMB>;
+public:
+    explicit  Database_Menu(const Database& db);
 
     operator bool() const { return static_cast<bool>(menu_properties.mode); };
 
     auto state() & -> ButtonMode& { return menu_properties.mode; };
-    auto clicked_button() & -> std::span<BAS::DBB>& { return menu_properties.spn; }
-    auto connection()const& -> sqlite3** { return conn.get(); }
-    auto records()const& -> const std::deque<Record>& { return recs; }
+    auto clicked_button() & -> std::span<BAS::DMB>& { return menu_properties.spn; }
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
+    std::span<const std::deque<Record>>  recs;
     M_P menu_properties;
-    std::deque<Record> recs;
-    std::unique_ptr<sqlite3*> conn;
     sf::Sprite text_box{ default_texture() };
 };
-
-auto write(const Database_Manager& dbm, const Record& r) -> void;
 
 class Game_State_Menu : public sf::Drawable
 {
     using M_P = Menu_Properties<BAS::Game_State_Buttons, BAS::GSB>;
 public:
-    explicit  Game_State_Menu(const General_Buttons& gb, const Database_Manager& dbm);
-
-    auto operator = (Game_State_Menu&&)
-        -> Game_State_Menu & = delete;
+    explicit  Game_State_Menu(const General_Buttons& gb, const Database& db);
 
     auto operator()(const std::ranges::ref_view<std::deque<Card>> p
         , Component_Manager& cm, Menu_Manager& mm) -> void;
@@ -131,9 +166,6 @@ class Exit_Menu : public sf::Drawable
 public:
     explicit  Exit_Menu(const General_Buttons& gb);
 
-    auto operator = (Exit_Menu&&)
-        -> Exit_Menu & = delete;
-
     operator bool() const { return static_cast<bool>(menu_properties.mode); }
 
     auto clicked_button() & -> std::span<BAS::EMB>& { return menu_properties.spn; }
@@ -154,9 +186,6 @@ class Confirmation_Menu : public sf::Drawable
 public:
     explicit Confirmation_Menu(const General_Buttons& gb, sf::Sprite& tb
         , const sf::RenderWindow& rws);
-
-    auto operator = (Confirmation_Menu&&)
-        -> Confirmation_Menu & = delete;
 
     operator bool() const { return static_cast<bool>(menu_properties.mode); }
 
@@ -182,9 +211,6 @@ public:
     explicit Input_Menu(const General_Buttons& gb, sf::Sprite& tb
         , const sf::RenderWindow& rw);
 
-    auto operator = (Input_Menu&&)
-        -> Input_Menu & = delete;
-
     operator bool() const { return static_cast<bool>(menu_properties.mode); }
 
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
@@ -195,7 +221,7 @@ public:
 
     auto state_manager(Component_Manager& cm, Menu_Manager& mm
         , const Game_State_Menu& gsm, const Time_Status& ts
-        , const Database_Manager& dbm) & ->void;
+        , Database_Menu& dbm, Database& db) & ->void;
 
     auto text_box() & -> Input_Box& { return internal_text_box; }
 private:

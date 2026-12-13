@@ -2,6 +2,8 @@
 #define	 STATE_HPP
 
 #include <concepts>
+#include <variant>
+#include <iostream>
 #include <type_traits>
 
 namespace Button_Names
@@ -48,21 +50,34 @@ namespace Button_Names
     }
 
     template<typename T>
-    concept Is_Valid_Enum = std::is_enum_v<T>
-        && (std::same_as<T, Button_Names::Media>
-            || std::same_as<T, Game_State>
-            || std::same_as<T, Button_Names::General>
-            || std::same_as<T, Button_Names::Confirm>
-            || std::same_as<T, Button_Names::Exit>
-            || std::same_as<T, Button_Names::Confirm_Input>);
+    concept Is_General_Media_Confirm =
+        (std::same_as<T, Media>
+            || std::same_as<T, General>
+            || std::same_as<T, Confirm>
+            || std::same_as<T, Confirm_Input>);
 
-    inline auto operator++(Is_Valid_Enum auto& m) -> decltype(m)
+    template <typename T>
+    concept Is_Valid_Enum = Is_General_Media_Confirm<T>
+        || std::same_as<T, Game_State>
+        || std::same_as<T, Exit>;
+
+    inline auto operator++(Is_General_Media_Confirm auto& m) -> decltype(m)
     {
         using m_non_ref = std::remove_cvref_t<decltype(m)>;
 
-        const auto& last_button = [m] -> int {
-            return (std::same_as<m_non_ref, Media>) ?
-                static_cast<int>(Media::stop) : static_cast<int>(General::down);
+        const auto& last_button = [m] -> int
+            {
+                std::unordered_map<std::variant<Media, General, Confirm, Confirm_Input>
+                    , int> um =
+                {
+                    { Media::stop, 4 } ,{ Media::next,4 },{ Media::play,4 }
+                    ,{ Media::pause,4 },{ Media::prev,4 }
+                    ,{ General::ok, 2 },{ General::up, 2 },{ General::down, 2 }
+                    ,{ Confirm::no, 1 },{ Confirm::yes,1 }
+                    ,{ Confirm_Input::cancel, 1 },{ Confirm_Input::ok, 1 }
+                };
+
+                return um.find(m)->second;
             };
 
         return m = (m == static_cast<m_non_ref> (last_button())

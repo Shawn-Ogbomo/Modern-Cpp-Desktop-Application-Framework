@@ -13,12 +13,13 @@ class Exit_Menu;
 class Game_State_Menu;
 class Confirmation_Menu;
 class Input_Menu;
+class Database_Menu;
 
 class Component_Manager
 {
 public:
     Component_Manager(std::span<Board> bs
-        , std::span<sf::Clock> cs,std::span<Music_Player> mps)
+        , std::span<sf::Clock> cs, std::span<Music_Player> mps)
         : board{ bs }, cl{ cs }, mp{ mps }
     {}
 
@@ -41,22 +42,24 @@ auto disable_components(Component_Manager& cm) -> void;
 class Menu_Manager
 {
 public:
-    Menu_Manager(std::span<Exit_Menu>ems
-        , std::span<Game_State_Menu> gsms, std::span<Confirmation_Menu> cms
-        , std::span<Input_Menu> ims, std::span<sf::RenderWindow>rws, std::span<bool>bsas)
-        : em{ ems }, gsm{ gsms }
-        , cm{ cms }, im{ ims }, rw{ rws }, app_state{ bsas }
+    Menu_Manager(std::span<Exit_Menu>ems, std::span<Game_State_Menu> gsms
+        , std::span<Confirmation_Menu> cms, std::span<Input_Menu> ims
+        , std::span<Database_Menu>dms, std::span<sf::RenderWindow>rws, std::span<bool>bsas)
+        : em{ ems }, gsm{ gsms }, cm{ cms }, im{ ims }
+        , dm{ dms }, rw{ rws }, app_state{ bsas }
     {}
 
     auto enable_exit_menu() const& ->void;
     auto enable_game_state_menu()const& ->void;
     auto enable_confirmation_menu()const& ->void;
     auto enable_input_menu() const& ->void;
+    auto enable_database_menu() const& -> void;
 
     auto disable_exit_menu() const& -> void;
     auto disable_game_state_menu() const& -> void;
     auto disable_input_menu() const& -> void;
     auto disable_confirmation_menu() const& -> void;
+    auto disable_database_menu() const& -> void;
 
     auto restart_game() & -> void;
     auto close_window()const& ->void;
@@ -65,6 +68,7 @@ private:
     std::span<Game_State_Menu>gsm;
     std::span<Confirmation_Menu>cm;
     std::span<Input_Menu>im;
+    std::span<Database_Menu> dm;
     std::span<bool> app_state;
     std::span<sf::RenderWindow>rw;
 };

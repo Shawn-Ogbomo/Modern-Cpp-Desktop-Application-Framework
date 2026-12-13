@@ -84,6 +84,11 @@ auto::Menu_Manager::enable_confirmation_menu()const& ->void
     }
 }
 
+auto Menu_Manager::enable_database_menu() const& -> void
+{
+    dm.front().state() = ButtonMode::on;
+}
+
 auto enable_menus(Menu_Manager& mm) -> void
 {
     mm.enable_exit_menu();
@@ -94,8 +99,6 @@ auto disable_menus(Menu_Manager& mm) -> void
 {
     mm.disable_exit_menu();
     mm.disable_game_state_menu();
-    mm.disable_confirmation_menu();
-    mm.disable_input_menu();
 }
 
 auto Menu_Manager::disable_exit_menu() const& -> void
@@ -117,6 +120,11 @@ auto Menu_Manager::disable_input_menu() const& ->void
 {
     im.front().state() = ButtonMode::off;
     im.front().text_box().field().caret().timer().stop();
+}
+
+auto Menu_Manager::disable_database_menu() const& -> void
+{
+    dm.front().state() = ButtonMode::off;
 }
 
 auto disable_confirmation_menus(Menu_Manager& mm) -> void

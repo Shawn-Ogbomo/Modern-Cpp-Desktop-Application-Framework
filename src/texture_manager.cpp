@@ -10,7 +10,7 @@ namespace D_M = Directory_Manager;
 auto Card_Manager::load_textures() & -> void
 {
     for (auto index = 0; const auto& dir_entry
-        : fs::directory_iterator{ Directory_Manager::assets_dir() / "images" })
+        : fs::directory_iterator{ Directory_Manager::assets_dir() / "images/" })
     {
         auto& card_name = dir_entry.path();
         internal_textures[index]

@@ -18,7 +18,7 @@ Music_Player::Music_Player(const Button_Manager& bm) :
     caption.setFillColor(TBAC::peach_beige);
 
     auto index = 0;
-    const auto& audio_dir = D_M::assets_dir() / "audio";
+    const auto& audio_dir = D_M::assets_dir() / "audio/";
 
     for (const auto& song : fs::directory_iterator{ audio_dir })
     {

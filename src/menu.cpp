@@ -3,16 +3,15 @@
 
 #include "../include/menu.hpp"
 
+namespace fs = std::filesystem;
 namespace B_N = Button_Names;
-namespace rng = std::ranges;
-namespace BAS = Button_Aliases_Constants;
 
-using namespace std::string_view_literals;
 using namespace std::string_literals;
+using namespace std::string_view_literals;
 
-Game_State_Menu::Game_State_Menu(const General_Buttons& gb, const Database_Manager& dbm)
+Game_State_Menu::Game_State_Menu(const General_Buttons& gb, const Database& db)
     : internal_state{ B_N::Game_State::playing }, game_id{ unique_num(100'000,999'999
-        ,dbm.records()) }
+        ,db.records()) }
 {
     menu_properties.state_buttons.front()
         = { gb.textures(),B_N::Game_State::paused,{ 417,800 }, "Pause" };
@@ -99,11 +98,13 @@ auto Game_State_Menu::update_game_state(B_N::Game_State g_state
     case B_N::Game_State::win:
         disable_components(cm);
         disable_menus(mm);
+        disable_confirmation_menus(mm);
         mm.enable_confirmation_menu();
         break;
     case B_N::Game_State::lose:
         disable_components(cm);
         disable_menus(mm);
+        disable_confirmation_menus(mm);
         mm.enable_exit_menu();
         break;
     }
@@ -174,6 +175,7 @@ auto confirm_log_database(BAS::Confirmation_Buttons::iterator button, Component_
     }
 
     disable_menus(mm);
+    disable_confirmation_menus(mm);
     disable_components(cm);
     mm.enable_exit_menu();
 }
@@ -231,8 +233,8 @@ Record::Record(int id, int mov, std::string_view name, std::string_view elapsed_
     , elapsed_time{ parse_elapsed(elapsed_t) }, local_time{ local_t }
 {
     if (alias.size() != TBAC::character_limit || elapsed_time.empty()
-        || game_id <= 99999 || game_id > 999999
-        || moves != BAC::cards_pile * BAC::total_piles)
+        || game_id <= 99'999 || game_id > 999'999
+        || moves != BAC::total_piles * BAC::cards_pile)
     {
         throw std::invalid_argument{ "Invalid record...\n" };
     }
@@ -248,7 +250,7 @@ Input_Menu::Input_Menu(const General_Buttons& gb, sf::Sprite& tb
 
 auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm
     , const Game_State_Menu& gsm, const Time_Status& ts
-    , const Database_Manager& dbm) & ->void
+    , Database_Menu& dbm, Database& db) & ->void
 {
     if (const auto& cancel = buttons().front(); cancel)
     {
@@ -267,11 +269,12 @@ auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm
         ,ts.elapsed_time.getString().toAnsiString()
             , Util::date_time().erase(0,6) };
 
-        write(dbm, r);
+        write(db, std::move(r));
     }
     catch (const std::invalid_argument&)
     {
         disable_menus(mm);
+        disable_confirmation_menus(mm);
         mm.enable_input_menu();
 
         text_box().field().clear();
@@ -281,8 +284,8 @@ auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm
     }
 
     disable_menus(mm);
-    /// TODO: Enable the database menu
-    //enable_database_menu();
+    disable_confirmation_menus(mm);
+    mm.enable_database_menu();
 }
 
 void Input_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
@@ -295,103 +298,17 @@ void Input_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
     }
 }
 
-Database_Manager::Database_Manager() :conn{ std::make_unique<sqlite3*>() }
+Database_Menu::Database_Menu(const Database& db)
+{}
+
+auto write(Database& db, Record&& r) -> void
 {
-    if (const auto fail = sqlite3_open("../../../../data/data.db", &(*conn)); fail)
-    {
-        throw std::invalid_argument{ "Invalid File...\n" };
-    }
-
-    const auto& create_table = [&, this]
-        {
-            const auto create = std::format(
-                "CREATE TABLE IF NOT EXISTS leaderboard("
-                "alias TEXT NOT NULL,"
-                "game_id INTEGER PRIMARY KEY UNIQUE,"
-                "game_state TEXT NOT NULL,"
-                "moves INTEGER NOT NULL,"
-                "elapsed_time TEXT NOT NULL,"
-                "local_time TEXT NOT NULL)");
-
-            sqlite3_stmt* create_query{};
-
-            sqlite3_prepare_v2(*conn, create.c_str(), -1
-                , &create_query, nullptr);
-
-            sqlite3_step(create_query);
-            sqlite3_finalize(create_query);
-        };
-
-    const auto& read = [&, this]
-        {
-            const auto select_sort = std::format(
-                "SELECT *"
-                "FROM leaderboard "
-                "ORDER BY local_time DESC");
-
-            sqlite3_stmt* select_sort_query{};
-
-            sqlite3_prepare_v2(*conn, select_sort.c_str(), -1
-                , &select_sort_query, nullptr);
-
-            sqlite3_step(select_sort_query);
-
-            const auto count
-                = "SELECT COUNT(*) FROM leaderboard"s;
-
-            sqlite3_stmt* count_query{};
-
-            sqlite3_prepare_v2(*conn, count.c_str(), -1
-                , &count_query, nullptr);
-            sqlite3_step(count_query);
-
-            auto fields = std::array<std::string_view, 6>{};
-
-            const auto cols = sqlite3_column_count(select_sort_query);
-            const auto row_limit = sqlite3_column_int(count_query, 0);
-
-            for (auto i = 0; i < row_limit; ++i)
-            {
-                for (auto j = 0; j < cols; ++j)
-                {
-                    const auto field = sqlite3_column_text(select_sort_query, j);
-                    fields[j] = (reinterpret_cast<const char*>(field));
-                }
-
-                const auto& [alias, game_id, game_state, moves
-                    , elapsed_t, local_t] = fields;
-
-                recs.push_back({ Util::s_to_i(game_id.data(), game_id.data()
-                    + game_id.size()), Util::s_to_i(moves.data(), moves.data()
-                        + moves.size()), alias, elapsed_t, local_t });
-
-                sqlite3_step(select_sort_query);
-            }
-
-            sqlite3_finalize(count_query);
-            sqlite3_finalize(select_sort_query);
-        };
-
-    create_table();
-    read();
-}
-
-auto write(const Database_Manager& dbm, const Record& r) -> void
-{
-    ///TODO: If record limit exceeded, overwrite the oldest record with the new one
-    ///max 30 records
-    /// add new record to database
-
-    sqlite3_stmt* insert_query{};
-
-    ///TODO: Record limit not exceeded
     const auto insert = std::format(
         "INSERT INTO leaderboard "
         "VALUES('{}','{}','{}','{}','{}','{}')"
         , r.alias, r.game_id, r.state
         , r.moves, r.elapsed_time, r.local_time);
 
-    ///TODO: Record limit exceeded
     const auto insert_full = std::format(
         "UPDATE leaederboard"
         " SET alias ='{}'"
@@ -404,13 +321,27 @@ auto write(const Database_Manager& dbm, const Record& r) -> void
         "FROM leaderboard)"
         , r.alias, r.game_id, r.state, r.moves, r.elapsed_time, r.local_time);
 
-    sqlite3_prepare_v2(*dbm.connection(), insert.c_str(), -1
-        , &insert_query, nullptr);
+    constexpr auto query_pos = BAS::query_limit - 1;
+    auto insert_query = &db.statements()[query_pos];
 
-    sqlite3_step(insert_query);
+    if (db.full())
+    {
+        db.records().pop_back();
+        db.records().push_front(std::move(r));
+
+        sqlite3_prepare_v2(*db.connection(), insert_full.c_str(), -1, insert_query, nullptr);
+        sqlite3_step(*insert_query);
+        sqlite3_finalize(*insert_query);
+        return;
+    }
+
+    db.records().push_front(std::move(r));
+    sqlite3_prepare_v2(*db.connection(), insert.c_str(), -1, insert_query, nullptr);
+    sqlite3_step(*insert_query);
+    sqlite3_finalize(*insert_query);
 }
 
-void Database_Manager::draw(sf::RenderTarget& target, sf::RenderStates states) const
+void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
     if (menu_properties.mode == ButtonMode::on)
     {
@@ -423,5 +354,71 @@ void Database_Manager::draw(sf::RenderTarget& target, sf::RenderStates states) c
             (B_N::General::up)]);
 
         target.draw(mpsb.back());
+    }
+}
+
+auto initialize() -> std::array<std::string, 3>
+{
+    return  { { std::format(
+             "CREATE TABLE IF NOT EXISTS leaderboard("
+             "alias TEXT NOT NULL,"
+             "game_id INTEGER PRIMARY KEY UNIQUE,"
+             "game_state TEXT NOT NULL,"
+             "moves INTEGER NOT NULL,"
+             "elapsed_time TEXT NOT NULL,"
+             "local_time TEXT NOT NULL)")
+
+    ,{ std::format(
+             "SELECT * "
+             "FROM leaderboard "
+             "ORDER BY local_time DESC") }
+
+         ,{ "SELECT COUNT(*) FROM leaderboard"s }
+    } };
+}
+
+Database::Database() : conn{ new sqlite3* {},disconnect },
+queries{ new sqlite3_stmt * [BAS::query_limit] {},finalize }, query_strings{ initialize() }
+{
+    const auto p = fs::path{ "/Dev/clock_solitaire/data/data.db" };
+
+    if (const auto fail = sqlite3_open(p.string().c_str()
+        , &(*conn)); fail)
+    {
+        throw std::invalid_argument{ std::format("The path: {} : Does not exist.\n"
+            ,p.string()) };
+    }
+
+    for (auto index = 0; auto& query_string : query_strings)
+    {
+        sqlite3_prepare(*conn, query_string.c_str(), -1
+            , &queries.get()[index], nullptr);
+
+        sqlite3_step(queries.get()[index]);
+
+        ++index;
+    }
+
+    auto fields = std::array<std::string_view, 6>{};
+
+    const auto cols = sqlite3_column_count(queries.get()[1]);
+    const auto row_limit = sqlite3_column_int(queries.get()[2], 0);
+
+    for (auto i = 0; i < row_limit; ++i)
+    {
+        for (auto j = 0; j < cols; ++j)
+        {
+            const auto field = sqlite3_column_text(queries.get()[1], j);
+            fields[j] = (reinterpret_cast<const char*>(field));
+        }
+
+        const auto& [alias, game_id, game_state, moves
+            , elapsed_t, local_t] = fields;
+
+        recs.push_back({ Util::s_to_i(game_id.data(), game_id.data()
+    + game_id.size()), Util::s_to_i(moves.data(), moves.data()
+        + moves.size()), alias, elapsed_t, local_t });
+
+        sqlite3_step(queries.get()[1]);
     }
 }

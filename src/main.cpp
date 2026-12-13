@@ -74,7 +74,8 @@ public:
 
     auto run() -> void
     {
-        Database_Manager db;
+        auto db = Database{};
+        auto dm = Database_Menu{ db };
         auto tm = Texture_Manager{};
         auto mp = Music_Player{ tm.media_buttons() };
 
@@ -93,7 +94,7 @@ public:
             auto c_m = Component_Manager{ { &b,1 },{ &clock,1 },{ &mp,1 } };
 
             auto mm = Menu_Manager{ { &em,1 },{ &gsm,1 },{ &cm,1 },{ &im,1 }
-            ,{ &window,1 },{ &running,1 } };
+            ,{ &dm,1 } ,{ &window,1 },{ &running,1 } };
 
             auto v1 = std::variant<std::span<BAS::GSB>, std::span<BAS::EMB>
                 , std::span<BAS::CMB>, std::span<MPAC::MB >, std::span<BAS::IMB>>{};
@@ -110,7 +111,7 @@ public:
                         ,[&, this](std::span<MPAC::MB>) { mp.operator()(mp.clicked_button()
                             .front().contents.name); }
 
-                         ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm,gsm,ts,db); }
+                         ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm,gsm,ts,dm,db); }
 
                              //,[&, this](std::span<BAS::DBB>) { im.state_manager(c_m); }
             };
@@ -165,7 +166,7 @@ public:
                 };
 
             // run the program as long as the window is open
-            //gsm.update_game_state(B_N::Game_State::win, c_m, mm);
+            gsm.update_game_state(B_N::Game_State::win, c_m, mm);
             while (window.isOpen())
             {
                 if (em.restart())

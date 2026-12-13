@@ -10,7 +10,7 @@ namespace Directory_Manager
 #ifdef SFML_SYSTEM_IOS
         return "";
 #else
-        return "../../../../assets/";
+        return "/Dev/clock_solitaire/assets/";
 #endif
     }
 }
