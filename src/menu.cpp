@@ -234,7 +234,7 @@ Record::Record(int id, int mov, std::string_view name, std::string_view elapsed_
 {
     if (alias.size() != TBAC::character_limit || elapsed_time.empty()
         || game_id <= 99'999 || game_id > 999'999
-        || moves != BAC::total_piles * BAC::cards_pile)
+        /*  || moves != BAC::total_piles * BAC::cards_pile*/)
     {
         throw std::invalid_argument{ "Invalid record...\n" };
     }
@@ -340,7 +340,6 @@ auto write(Database& db, Record&& r) -> void
 
     db.records().push_front(std::move(r));
     sqlite3_step(*insert_query);
-    sqlite3_finalize(*insert_query);
 }
 
 void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
