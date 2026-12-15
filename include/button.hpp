@@ -12,13 +12,13 @@
 struct Forms
 {
     Forms() = default;
-    Forms(const Texture_Forms& txtrs) :form_1{ txtrs.f1 }
-        , form_2{ txtrs.f2 }, form_3{ txtrs.f3 }
+    Forms(const Texture_Forms& txtrs) :form1{ txtrs.state1 }
+        , form2{ txtrs.state2 }, form3{ txtrs.state3 }
     {}
 
-    sf::Sprite form_1{ default_texture() };
-    sf::Sprite form_2{ default_texture() };
-    sf::Sprite form_3{ default_texture() };
+    sf::Sprite form1{ default_texture() };
+    sf::Sprite form2{ default_texture() };
+    sf::Sprite form3{ default_texture() };
 };
 
 template<typename T>
@@ -46,9 +46,9 @@ auto update_button(Button_Names::Is_Valid_Enum auto& internal_name
 {
     internal_name = val;
 
-    forms.form_1.setPosition(pos);
-    forms.form_2.setPosition(pos);
-    forms.form_3.setPosition(pos);
+    forms.form1.setPosition(pos);
+    forms.form2.setPosition(pos);
+    forms.form3.setPosition(pos);
 }
 
 template <typename T>
@@ -96,8 +96,8 @@ auto configure_button(Is_Valid_Button auto& button, Button_Names::Is_Valid_Enum 
 
 auto display_manager(const auto& button, sf::RenderTarget& target) -> void
 {
-    static_cast<bool>(button.contents.setting) ? target.draw(button.forms.form_3)
-        : target.draw(button.forms.form_1);
+    static_cast<bool>(button.contents.setting) ? target.draw(button.forms.form3)
+        : target.draw(button.forms.form1);
 }
 
 #endif //BUTTON_HPP

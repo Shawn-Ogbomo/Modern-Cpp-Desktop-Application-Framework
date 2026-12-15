@@ -120,7 +120,7 @@ public:
                 , sf::Vector2f cursor_pos) -> void
                 {
                     auto button = std::ranges::find_if(buttons, [&](const auto& b) {
-                        return(component && b.forms.form_1.getGlobalBounds()
+                        return(component && b.forms.form1.getGlobalBounds()
                             .contains(cursor_pos));
                         });
 
@@ -152,7 +152,7 @@ public:
 
                     if (!spn.empty() && component)
                     {
-                        if (spn.front().forms.form_1.getGlobalBounds().contains(cursor_pos))
+                        if (spn.front().forms.form1.getGlobalBounds().contains(cursor_pos))
                         {
                             std::visit(o1, v1);
                             quit_restart_on();

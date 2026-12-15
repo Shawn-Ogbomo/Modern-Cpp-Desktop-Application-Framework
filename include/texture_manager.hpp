@@ -27,9 +27,9 @@ private:
 
 struct Texture_Forms
 {
-    sf::Texture f1{ default_texture() };
-    sf::Texture f2{ default_texture() };
-    sf::Texture f3{ default_texture() };
+    sf::Texture state1{ default_texture() };
+    sf::Texture state2{ default_texture() };
+    sf::Texture state3{ default_texture() };
 };
 
 class Button_Manager
