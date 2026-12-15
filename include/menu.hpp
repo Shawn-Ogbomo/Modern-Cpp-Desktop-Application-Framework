@@ -128,7 +128,7 @@ class Game_State_Menu : public sf::Drawable
 public:
     explicit  Game_State_Menu(const General_Buttons& gb, const Database& db);
 
-    auto operator()(const std::ranges::ref_view<std::deque<Card>> p
+    auto operator()(const std::ranges::ref_view<BAC::Piles> piles
         , Component_Manager& cm, Menu_Manager& mm) -> void;
 
     auto operator++() & -> const Game_State_Menu&;
@@ -147,11 +147,6 @@ public:
 
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
-    struct Lose_Condition
-    {
-        auto operator()(const Card& card)const ->bool;
-    };
-
     sf::Text move{ Util::load_font() };
     sf::Text game_id_t{ Util::load_font() };
     sf::Text game_state{ Util::load_font() };
