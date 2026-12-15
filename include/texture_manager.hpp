@@ -6,6 +6,14 @@
 #include <filesystem>
 #include <ranges>
 
+namespace Texture_Constants
+{
+    constexpr auto card_limit = 53;
+    constexpr auto button_limit = 5;
+};
+
+namespace TC = Texture_Constants;
+
 inline auto default_texture() -> const sf::Texture&
 {
     static const auto  t = sf::Texture{};
@@ -14,9 +22,8 @@ inline auto default_texture() -> const sf::Texture&
 
 class Card_Manager
 {
-    static constexpr auto limit = 53;
     using Pair_Path_Texture = std::pair<std::filesystem::path, sf::Texture>;
-    using Card_Textures = std::array<Pair_Path_Texture, limit>;
+    using Card_Textures = std::array<Pair_Path_Texture, TC::card_limit>;
 public:
     Card_Manager() { load_textures(); }
     auto textures()const& -> const Card_Textures& { return internal_textures; }
@@ -34,8 +41,7 @@ struct Texture_Forms
 
 class Button_Manager
 {
-    static constexpr auto limit = 5;
-    using Media_Textures = std::array<Texture_Forms, limit>;
+    using Media_Textures = std::array<Texture_Forms, TC::button_limit>;
 public:
     Button_Manager() { load_textures(); }
 
