@@ -166,7 +166,7 @@ public:
                 };
 
             // run the program as long as the window is open
-            gsm.update_game_state(B_N::Game_State::win, c_m, mm);
+            //gsm.update_game_state(B_N::Game_State::win, c_m, mm);
             while (window.isOpen())
             {
                 if (em.restart())
@@ -276,7 +276,7 @@ public:
 
                                 ++gsm;
 
-                                gsm(b.piles().back().cards, c_m, mm);
+                                gsm(b.piles(), c_m, mm);
 
                                 move_card(dst_cards.front().face()
                                     , dst_cards.front().reverse(),

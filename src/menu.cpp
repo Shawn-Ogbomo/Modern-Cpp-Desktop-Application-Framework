@@ -38,19 +38,27 @@ Game_State_Menu::Game_State_Menu(const General_Buttons& gb, const Database& db)
         (B_N::Game_State::playing)]);
 }
 
-auto Game_State_Menu::operator()(const rng::ref_view<std::deque<Card>> p
+auto Game_State_Menu::operator()(const rng::ref_view<BAC::Piles> piles
     , Component_Manager& cm, Menu_Manager& mm) -> void
 {
-    if (move_count == BAC::cards_pile * BAC::total_piles) [[unlikely]]
-    {
-        update_game_state(B_N::Game_State::win, cm, mm);
-        return;
-    }
+    const auto& king_count = [](const auto& card) ->bool
+        {
+            return card.rank() == Rank_Lib::Rank::king &&
+                card.state() == Card_State::face_up;
+        };
 
-    if (const auto num_kings = rng::count_if(p, Lose_Condition()); num_kings
-        == BAC::cards_pile)
+    if (rng::count_if(piles.back().cards, king_count) == BAC::cards_pile)
     {
-        update_game_state(B_N::Game_State::lose, cm, mm);
+        const auto& lose_condition = [](const auto& pile) ->bool { return rng::any_of(pile.cards
+            , [](const auto& card) {return card.state() == Card_State::face_down; }); };
+
+        if (rng::any_of(piles.begin(), piles.end() - 1, lose_condition)) [[likely]]
+        {
+            update_game_state(B_N::Game_State::lose, cm, mm);
+            return;
+        }
+
+        update_game_state(B_N::Game_State::win, cm, mm);
     }
 }
 
@@ -108,12 +116,6 @@ auto Game_State_Menu::update_game_state(B_N::Game_State g_state
         mm.enable_exit_menu();
         break;
     }
-}
-
-auto Game_State_Menu::Lose_Condition::operator()(const Card& card)const ->bool
-{
-    return card.rank() == Rank_Lib::Rank::king &&
-        card.state() == Card_State::face_up;
 }
 
 Exit_Menu::Exit_Menu(const General_Buttons& gb)
@@ -234,7 +236,7 @@ Record::Record(int id, int mov, std::string_view name, std::string_view elapsed_
 {
     if (alias.size() != TBAC::character_limit || elapsed_time.empty()
         || game_id <= 99'999 || game_id > 999'999
-        /*  || moves != BAC::total_piles * BAC::cards_pile*/)
+        /* || moves != BAC::total_piles * BAC::cards_pile*/)
     {
         throw std::invalid_argument{ "Invalid record...\n" };
     }
