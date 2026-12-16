@@ -12,6 +12,11 @@ auto Card_Manager::load_textures() & -> void
     for (auto index = 0; const auto& dir_entry
         : fs::directory_iterator{ Directory_Manager::assets_dir() / "images/" })
     {
+        if (index >= TC::card_limit)
+        {
+            throw std::runtime_error{ "Exceeded limit for card images.\n" };
+        }
+
         auto& card_name = dir_entry.path();
         internal_textures[index]
             = (std::pair{ card_name.filename().stem(), sf::Texture{ card_name } });

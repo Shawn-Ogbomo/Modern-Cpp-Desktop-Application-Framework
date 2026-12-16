@@ -252,7 +252,7 @@ Input_Menu::Input_Menu(const General_Buttons& gb, sf::Sprite& tb
 
 auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm
     , const Game_State_Menu& gsm, const Time_Status& ts
-    , Database_Menu& dbm, Database& db) & ->void
+    , Database& db) & ->void
 {
     if (const auto& cancel = buttons().front(); cancel)
     {

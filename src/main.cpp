@@ -111,7 +111,7 @@ public:
                         ,[&, this](std::span<MPAC::MB>) { mp.operator()(mp.clicked_button()
                             .front().contents.name); }
 
-                         ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm,gsm,ts,dm,db); }
+                         ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm,gsm,ts,db); }
 
                              //,[&, this](std::span<BAS::DBB>) { im.state_manager(c_m); }
             };

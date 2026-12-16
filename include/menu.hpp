@@ -234,7 +234,7 @@ public:
 
     auto state_manager(Component_Manager& cm, Menu_Manager& mm
         , const Game_State_Menu& gsm, const Time_Status& ts
-        , Database_Menu& dbm, Database& db) & ->void;
+        , Database& db) & ->void;
 
     auto text_box() & -> Input_Box& { return internal_text_box; }
 private:
