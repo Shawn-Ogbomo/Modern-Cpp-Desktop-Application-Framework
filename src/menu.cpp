@@ -273,6 +273,7 @@ auto Input_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm
 
         write(db, std::move(r));
     }
+
     catch (const std::invalid_argument&)
     {
         disable_menus(mm);
@@ -312,7 +313,7 @@ auto write(Database& db, Record&& r) -> void
         , r.moves, r.elapsed_time, r.local_time);
 
     const auto insert_full = std::format(
-        "UPDATE leaederboard"
+        "UPDATE leaderboard"
         " SET alias ='{}'"
         ",game_id ='{}'"
         ",game_state ='{}'"
