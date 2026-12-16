@@ -23,6 +23,9 @@ public:
         : board{ bs }, cl{ cs }, mp{ mps }
     {}
 
+    Component_Manager(Component_Manager&&) = delete;
+    auto operator = (Component_Manager&&) = delete;
+
     auto enable_clock() const& ->void;
     auto enable_board() const& ->void;
     auto enable_music_player() const& ->void;
@@ -48,6 +51,9 @@ public:
         : em{ ems }, gsm{ gsms }, cm{ cms }, im{ ims }
         , dm{ dms }, rw{ rws }, app_state{ bsas }
     {}
+
+    Menu_Manager(Menu_Manager&&) = delete;
+    auto operator = (Menu_Manager&&) = delete;
 
     auto enable_exit_menu() const& ->void;
     auto enable_game_state_menu()const& ->void;
