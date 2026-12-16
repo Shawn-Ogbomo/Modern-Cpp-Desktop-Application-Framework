@@ -111,6 +111,9 @@ class Database_Menu : public sf::Drawable
 public:
     explicit  Database_Menu(const Database& db);
 
+    Database_Menu(Database_Menu&&) = delete;
+    auto operator = (Database_Menu&&) = delete;
+
     operator bool() const { return static_cast<bool>(menu_properties.mode); };
 
     auto state() & -> ButtonMode& { return menu_properties.mode; };
@@ -127,6 +130,9 @@ class Game_State_Menu : public sf::Drawable
     using M_P = Menu_Properties<BAS::Game_State_Buttons, BAS::GSB>;
 public:
     explicit  Game_State_Menu(const General_Buttons& gb, const Database& db);
+
+    Game_State_Menu(Game_State_Menu&&) = delete;
+    auto operator = (Game_State_Menu&&) = delete;
 
     auto operator()(const std::ranges::ref_view<BAC::Piles> piles
         , Component_Manager& cm, Menu_Manager& mm) -> void;
@@ -164,6 +170,9 @@ class Exit_Menu : public sf::Drawable
 public:
     explicit  Exit_Menu(const General_Buttons& gb);
 
+    Exit_Menu(Exit_Menu&&) = delete;
+    auto operator = (Exit_Menu&&) = delete;
+
     operator bool() const { return static_cast<bool>(menu_properties.mode); }
 
     auto clicked_button() & -> std::span<BAS::EMB>& { return menu_properties.spn; }
@@ -184,6 +193,9 @@ class Confirmation_Menu : public sf::Drawable
 public:
     explicit Confirmation_Menu(const General_Buttons& gb, sf::Sprite& tb
         , const sf::RenderWindow& rws);
+
+    Confirmation_Menu(Confirmation_Menu&&) = delete;
+    auto operator = (Confirmation_Menu&&) = delete;
 
     operator bool() const { return static_cast<bool>(menu_properties.mode); }
 
@@ -208,6 +220,9 @@ class Input_Menu : public sf::Drawable
 public:
     explicit Input_Menu(const General_Buttons& gb, sf::Sprite& tb
         , const sf::RenderWindow& rw);
+
+    Input_Menu(Input_Menu&&) = delete;
+    auto operator = (Input_Menu&&) = delete;
 
     operator bool() const { return static_cast<bool>(menu_properties.mode); }
 
