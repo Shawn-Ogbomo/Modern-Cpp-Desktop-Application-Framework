@@ -28,10 +28,13 @@ class Board : public sf::Drawable
 {
 public:
     explicit Board(Deck& d);
-    operator bool() const { return static_cast<bool>(mode); }
+
+    Board(Board&&) = delete;
     auto operator = (Board&&)
         -> Board & = delete;
+
     auto operator()(sf::Vector2f pos = {}) -> void;
+    operator bool() const { return static_cast<bool>(mode); }
 
     auto state() & ->ButtonMode& { return mode; }
     auto active_pile() & -> Rank_Lib::Rank& { return pos_prev; }
