@@ -2,7 +2,6 @@
 #include <vector>
 
 #include "../include/deck.hpp"
-#include "../include/exceptions.hpp"
 #include "../include/texture_manager.hpp"
 
 namespace rng = std::ranges;
@@ -28,7 +27,7 @@ auto Deck::draw() & -> Card
 {
     if (cards.empty()) [[unlikely]]
     {
-        throw Invalid_card_count{ "Insufficient cards...\n" };
+        throw std::runtime_error{ "Insufficient cards...\n" };
     }
 
     auto last_card = std::move(cards.back());

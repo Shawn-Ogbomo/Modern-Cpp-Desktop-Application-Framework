@@ -6,7 +6,6 @@
 
 #include "../include/board.hpp"
 #include "../include/card.hpp"
-#include "../include/exceptions.hpp"
 
 namespace Util
 {
