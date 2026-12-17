@@ -49,7 +49,7 @@ class Text_Field : public sf::Drawable
 public:
     Text_Field() = default;
 
-    Text_Field(sf::RectangleShape) : field{ { 170,30 } }
+    explicit Text_Field(sf::RectangleShape) : field{ { 170,30 } }
     {
         field.setPosition({ TBAC::caret_start_pos });
         field.setFillColor(TBAC::peach_beige);
@@ -138,8 +138,8 @@ public:
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
     ButtonMode internal_state{};
-    std::span<sf::Sprite> internal_img;
     Text_Field internal_field;
+    std::span<sf::Sprite> internal_img;
     sf::Text internal_prompt{ Util::load_font() };
 };
 

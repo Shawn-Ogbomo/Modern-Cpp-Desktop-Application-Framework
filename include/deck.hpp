@@ -10,7 +10,7 @@
 class Deck
 {
 public:
-    Deck(const Card_Manager& cm);
+    explicit Deck(const Card_Manager& cm);
     auto draw() & ->Card;
 private:
     auto shuffle() & -> void;

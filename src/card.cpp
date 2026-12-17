@@ -3,7 +3,7 @@
 #include "../include/util.hpp"
 
 Card::Card(std::string_view card_name, const sf::Texture& f, const sf::Texture& re, Card_State st)
-    : internal_face{ f }, internal_reverse{ re }, internal_state{ st }
+    : internal_state{ st }, internal_face{ f }, internal_reverse{ re }
 {
     const auto pos_suite_name_begin = (card_name.find_first_of("-") + 1);
     const auto count = (card_name.find_last_of("-") - 1) - (pos_suite_name_begin)+1;

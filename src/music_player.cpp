@@ -27,7 +27,9 @@ Music_Player::Music_Player(const Button_Manager& bm) :
             throw std::out_of_range{ "Song limit exceeded.\n" };
         }
 
-        song_names[index] = { song.path().filename().stem().string() };
+        song_names[index]
+            = Track_Title{ song.path().filename().stem().string() };
+
         songs[index] = sf::Music{ song };
 
         song_names[index].name.setCharacterSize(26);

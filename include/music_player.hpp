@@ -15,7 +15,7 @@
 struct Track_Title
 {
     Track_Title() = default;
-    Track_Title(std::string s) :name{ Util::load_font(),std::move(s) } {}
+    explicit Track_Title(std::string s) :name{ Util::load_font(),std::move(s) } {}
     Track_Title(Track_Title&&) = default;
     auto operator =(Track_Title&&) noexcept -> Track_Title & = default;
     sf::Text name{ Util::load_font() };
@@ -35,7 +35,7 @@ namespace MPAC = Music_Player_Aliases_Constants;
 class  Music_Player : public sf::Drawable
 {
 public:
-    Music_Player(const Button_Manager& bm);
+    explicit Music_Player(const Button_Manager& bm);
     Music_Player(Music_Player&&) = default;
 
     auto operator =(Music_Player&&) noexcept -> Music_Player & = default;

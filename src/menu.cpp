@@ -236,7 +236,7 @@ Record::Record(int id, int mov, std::string_view name, std::string_view elapsed_
 {
     if (alias.size() != TBAC::character_limit || elapsed_time.empty()
         || game_id <= 99'999 || game_id > 999'999
-        /* || moves != BAC::total_piles * BAC::cards_pile*/)
+        /*|| moves != BAC::total_piles * BAC::cards_pile*/)
     {
         throw std::invalid_argument{ "Invalid record...\n" };
     }

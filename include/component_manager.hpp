@@ -49,7 +49,7 @@ public:
         , std::span<Confirmation_Menu> cms, std::span<Input_Menu> ims
         , std::span<Database_Menu>dms, std::span<sf::RenderWindow>rws, std::span<bool>bsas)
         : em{ ems }, gsm{ gsms }, cm{ cms }, im{ ims }
-        , dm{ dms }, rw{ rws }, app_state{ bsas }
+        , dm{ dms }, app_state{ bsas }, rw{ rws }
     {}
 
     Menu_Manager(Menu_Manager&&) = delete;
