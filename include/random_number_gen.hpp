@@ -7,7 +7,7 @@
 class Random_Number_Gen
 {
 public:
-    Random_Number_Gen(int min = 0, int max = 51) : dst{ min,max }
+    explicit Random_Number_Gen(int min = 0, int max = 51) : dst{ min,max }
     {
         std::ranges::generate(seed_data, std::ref(rd));
 
