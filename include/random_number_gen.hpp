@@ -9,8 +9,7 @@ class Random_Number_Gen
 public:
     Random_Number_Gen(int min = 0, int max = 51) : dst{ min,max }
     {
-        std::ranges::generate(seed_data,
-            std::ref(rd));
+        std::ranges::generate(seed_data, std::ref(rd));
 
         std::seed_seq seq(std::begin(seed_data), std::end(seed_data));
 
