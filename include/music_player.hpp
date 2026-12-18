@@ -56,4 +56,8 @@ private:
     MPAC::M_P menu_properties{ ButtonMode::on };
 };
 
+template <typename T>
+concept Is_Music_Player =
+(std::same_as<T, Music_Player>);
+
 #endif // MUSIC_PLAYER_HPP

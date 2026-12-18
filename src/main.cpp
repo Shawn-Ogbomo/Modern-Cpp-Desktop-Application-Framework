@@ -7,11 +7,11 @@
 #include <variant>
 
 #include "../include/board.hpp"
+#include "../include/component_manager.hpp"
 #include "../include/deck.hpp"
 #include "../include/directory_manager.hpp"
 #include "../include/menu.hpp"
 #include "../include/music_player.hpp"
-#include "../include/component_manager.hpp"
 #include "../include/time_status.hpp"
 
 namespace B_N = Button_Names;
@@ -116,7 +116,7 @@ public:
                              //,[&, this](std::span<BAS::DBB>) { dm.state_manager(c_m,mm); }
             };
 
-            const auto& component_click_listener = [&](auto& component, auto& buttons, auto& spn
+            const auto& component_click_listener = [&](/*Is_Component*/ auto& component, auto& buttons, auto& spn
                 , sf::Vector2f cursor_pos) -> void
                 {
                     auto button = std::ranges::find_if(buttons, [&](const auto& b) {
@@ -132,7 +132,7 @@ public:
                     }
                 };
 
-            const auto& component_release_listener = [&](auto& component, auto& spn,
+            const auto& component_release_listener = [&]( /*Is_Component*/ auto& component, auto& spn,
                 sf::Vector2f cursor_pos) -> void
                 {
                     using spn_type = std::remove_cvref_t<decltype(spn)>::element_type;

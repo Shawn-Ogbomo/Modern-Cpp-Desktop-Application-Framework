@@ -1,7 +1,7 @@
 #include <format>
 #include <string>
 
-#include "../include/menu.hpp"
+#include "../include/component_manager.hpp"
 
 namespace fs = std::filesystem;
 namespace B_N = Button_Names;

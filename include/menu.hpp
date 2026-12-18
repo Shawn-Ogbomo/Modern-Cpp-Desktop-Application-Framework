@@ -11,7 +11,6 @@
 #include <memory>
 
 #include "../include/button.hpp"
-#include "../include/component_manager.hpp"
 #include "../include/directory_manager.hpp"
 #include "../include/random_number_gen.hpp"
 #include "../include/sqlite3.h"
@@ -19,6 +18,9 @@
 #include "../include/text_box.hpp"
 #include "../include/texture_manager.hpp"
 #include "../include/time_status.hpp"
+
+class Component_Manager;
+class Menu_Manager;
 
 namespace Button_Aliases_Constants
 {
@@ -241,6 +243,13 @@ private:
     Input_Box internal_text_box;
     M_P menu_properties;
 };
+
+template<typename T>
+concept Is_Menu = (std::same_as<T, Exit_Menu>
+    || std::same_as<T, Game_State_Menu>
+    || std::same_as<T, Confirmation_Menu>
+    || std::same_as<T, Input_Menu>
+    || std::same_as<T, Database_Menu>);
 
 auto configure_buttons(std::string_view sv1, std::string_view sv2,
     auto& state_buttons, const General_Buttons& gb, auto& text_box, auto button) -> void

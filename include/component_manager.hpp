@@ -8,12 +8,11 @@
 
 #include "../include/board.hpp"
 #include "../include/music_player.hpp"
+#include "../include/menu.hpp"
 
-class Exit_Menu;
-class Game_State_Menu;
-class Confirmation_Menu;
-class Input_Menu;
-class Database_Menu;
+template <typename T>
+concept Is_Component = (Is_Menu<T>
+    || Is_Music_Player<T>);
 
 class Component_Manager
 {
