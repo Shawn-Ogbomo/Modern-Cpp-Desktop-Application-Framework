@@ -78,11 +78,11 @@ struct Button : sf::Drawable
 
 template<typename T>
 concept Is_Valid_Button = std::is_same_v<T, Button<Button_Names::Exit>>
-|| std::is_same_v<T, Button<Button_Names::Game_State>>
-|| std::is_same_v<T, Button<Button_Names::Confirm>>
-|| std::is_same_v<T, Button<Button_Names::Media>>
-|| std::is_same_v<T, Button<Button_Names::General>>
-|| std::is_same_v<T, Button<Button_Names::Confirm_Input>>;
+|| std::same_as<T, Button<Button_Names::Game_State>>
+|| std::same_as<T, Button<Button_Names::Confirm>>
+|| std::same_as<T, Button<Button_Names::Media>>
+|| std::same_as<T, Button<Button_Names::General>>
+|| std::same_as<T, Button<Button_Names::Confirm_Input>>;
 
 auto configure_button(Is_Valid_Button auto& button, Button_Names::Is_Valid_Enum auto val
     , std::string_view target_label, sf::Vector2f pos) -> void
@@ -99,5 +99,9 @@ auto display_manager(const auto& button, sf::RenderTarget& target) -> void
     static_cast<bool>(button.contents.setting) ? target.draw(button.forms.form3)
         : target.draw(button.forms.form1);
 }
+
+template <typename T>
+concept Container_Valid_Button = Is_Container<T>;
+//&& Is_Valid_Button<std::remove_all_extents_t<T>>;
 
 #endif //BUTTON_HPP

@@ -29,10 +29,10 @@ private:
 using rnd = Random_Number_Gen;
 
 template <typename T>
-concept is_container = (std::ranges::range<T>);
+concept Is_Container = (std::ranges::range<T>);
 
 auto unique_num(int min, int max
-    , const is_container auto& vals) -> int
+    , const Is_Container auto& vals) -> int
 {
     auto gen = rnd{ min,max };
 
