@@ -14,6 +14,17 @@ template <typename T>
 concept Is_Component = (Is_Menu<T>
     || Is_Music_Player<T>);
 
+template <typename T>
+concept Contains_Component = requires
+{
+    std::same_as<T, std::span<Exit_Menu>>;
+    std::same_as<T, std::span<Confirmation_Menu>>;
+    std::same_as<T, std::span<Game_State_Menu>>;
+    std::same_as<T, std::span<Database_Menu>>;
+    std::same_as<T, std::span<Input_Menu>>;
+    std::same_as<T, std::span<Music_Player>>;
+};
+  
 class Component_Manager
 {
 public:
