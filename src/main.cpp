@@ -117,7 +117,7 @@ public:
             };
 
             const auto& component_click_listener = [&](Is_Component auto& component
-                , Container_Valid_Button auto& buttons, Contains_Component auto& spn
+                , Container_Valid_Button auto& buttons, Container_Valid_Button auto& spn
                 , sf::Vector2f cursor_pos) -> void
                 {
                     auto button = std::ranges::find_if(buttons, [&](const auto& b) {
@@ -134,7 +134,7 @@ public:
                 };
 
             const auto& component_release_listener = [&](Is_Component auto& component
-                , Contains_Component auto& spn, sf::Vector2f cursor_pos) -> void
+                , Container_Valid_Button auto& spn, sf::Vector2f cursor_pos) -> void
                 {
                     using spn_type = std::remove_cvref_t<decltype(spn)>::element_type;
 
