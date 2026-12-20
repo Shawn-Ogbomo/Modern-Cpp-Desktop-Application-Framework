@@ -101,7 +101,7 @@ auto display_manager(const auto& button, sf::RenderTarget& target) -> void
 }
 
 template <typename T>
-concept Container_Valid_Button = Is_Container<T>;
-//&& Is_Valid_Button<std::remove_all_extents_t<T>>;
+concept Container_Valid_Button = Is_Container<T>
+&& Is_Valid_Button<std::remove_cvref_t<decltype(std::declval<T>()[0])>>;
 
 #endif //BUTTON_HPP
