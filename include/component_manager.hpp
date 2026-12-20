@@ -11,17 +11,20 @@
 #include "../include/menu.hpp"
 
 template <typename T>
-concept Is_Component = (Is_Menu<T>
-    || Is_Music_Player<T>);
+concept Is_Component = Is_Menu<T>
+    || Is_Music_Player<T>;
+
+template <typename T> 
+using component_type = std::remove_cvref_t<decltype(std::declval<T>()[0])>;
 
 template <typename T>
-concept Contains_Component =
-std::same_as<T, std::span<BAS::EMB>>
-|| std::same_as<T, std::span<BAS::CMB>>
-|| std::same_as<T, std::span<BAS::GSB>>
-|| std::same_as<T, std::span<BAS::DMB>>
-|| std::same_as<T, std::span<BAS::IMB>>
-|| std::same_as<T, std::span<MPAC::MB>>;
+concept Contains_Component = 
+  std::same_as<component_type<T>, BAS::EMB>
+      || std::same_as<component_type<T>, BAS::CMB>
+      || std::same_as<component_type<T>, BAS::GSB>
+      || std::same_as<component_type<T>, BAS::DMB>
+      || std::same_as<component_type<T>, BAS::IMB>
+      || std::same_as<component_type<T>, MPAC::MB>;
 
 class Component_Manager
 {
