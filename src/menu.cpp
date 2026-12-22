@@ -147,11 +147,11 @@ void Exit_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
     target.draw(menu_properties.state_buttons.back());
 }
 
-Confirmation_Menu::Confirmation_Menu(const General_Buttons& gb, sf::Sprite& tb
+Confirmation_Menu::Confirmation_Menu(const General_Buttons& gb, sf::Sprite& text_box
     , const sf::RenderWindow& rws)
-    : internal_text_box{ get_prompts().labels.front(),tb, rws }
+    : internal_text_box{ get_prompts().labels.front(),text_box, rws }
 {
-    const auto dimensions_textbox = sf::Vector2f{ tb.getGlobalBounds().size };
+    const auto dimensions_textbox = sf::Vector2f{ text_box.getGlobalBounds().size };
 
     configure_buttons("No"sv, "Yes"sv, menu_properties.state_buttons
         , gb, internal_text_box, B_N::Confirm::no);

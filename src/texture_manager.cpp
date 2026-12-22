@@ -54,6 +54,9 @@ auto General_Buttons::load_textures() & -> void
 
 auto Text_Boxes::load_textures() & ->void
 {
-    t = sf::Texture{ Directory_Manager::assets_dir() / "text_box"
+    t.front()  = sf::Texture{Directory_Manager::assets_dir() / "text_box"
     / "confirmation_menu.png", false,{ { 05,435 },{ 315,165 } } };
+
+    t.back() = sf::Texture{ Directory_Manager::assets_dir() / "text_box"
+    / "database_menu.png" };
 }
