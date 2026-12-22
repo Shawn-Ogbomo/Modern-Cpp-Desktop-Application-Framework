@@ -251,6 +251,7 @@ concept Is_Menu = (std::same_as<T, Exit_Menu>
     || std::same_as<T, Input_Menu>
     || std::same_as<T, Database_Menu>);
 
+/// TODO: Secure the auto parameters with concepts
 auto configure_buttons(std::string_view sv1, std::string_view sv2,
     auto& state_buttons, const General_Buttons& gb, auto& text_box, auto button) -> void
 {

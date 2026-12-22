@@ -77,7 +77,6 @@ public:
         auto db = Database{};
         auto dm = Database_Menu{ db };
         auto tm = Texture_Manager{};
-        auto mp = Music_Player{ tm.media_buttons() };
 
         while (running)
         {
@@ -85,6 +84,7 @@ public:
             auto de = Deck{ tm.cards() };
             auto b = Board{ de };
             auto ts = Time_Status{};
+            auto mp = Music_Player{ tm.media_buttons() };
 
             auto em = Exit_Menu{ tm.general_buttons() };
             auto gsm = Game_State_Menu{ tm.general_buttons(),db };
