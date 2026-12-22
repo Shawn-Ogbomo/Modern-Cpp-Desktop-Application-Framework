@@ -10,6 +10,7 @@ namespace Texture_Constants
 {
     constexpr auto card_limit = 53;
     constexpr auto button_limit = 5;
+    constexpr auto text_box_limit = 2;
 };
 
 namespace TC = Texture_Constants;
@@ -60,8 +61,7 @@ class General_Buttons
 public:
     General_Buttons() { load_textures(); }
 
-    auto textures() const&
-        -> const Texture_Forms&
+    auto textures() const& -> const Texture_Forms&
     {
         return internal_textures;
     }
@@ -72,25 +72,29 @@ private:
 
 struct Text_Boxes
 {
+    using Textures = std::array<sf::Texture, TC::text_box_limit>;
     Text_Boxes() { load_textures(); };
     auto load_textures() & -> void;
-    sf::Texture t{ default_texture() };
+    Textures t;
 };
 
 class Texture_Manager
 {
 public:
-    Texture_Manager() = default;
+    Texture_Manager() :text_box{ sf::Sprite{ internal_text_boxes.t.front() }
+        , sf::Sprite{ internal_text_boxes.t.back() } }
+    {}
+
     auto cards() const& -> const Card_Manager& { return card_manager; }
     auto media_buttons() const& -> const Button_Manager& { return button_manager; }
     auto general_buttons() const& ->const General_Buttons& { return internal_general_buttons; }
-    auto text_boxes() & ->  sf::Sprite& { return text_box; }
+    auto text_boxes() & -> std::array<sf::Sprite,TC::text_box_limit>& { return text_box; }
 private:
     Card_Manager card_manager;
     Button_Manager button_manager;
     General_Buttons internal_general_buttons;
     Text_Boxes internal_text_boxes;
-    sf::Sprite text_box{ internal_text_boxes.t };
+    std::array<sf::Sprite, TC::text_box_limit> text_box;
 };
 
 #endif // TEXTURE_MANAGER_HPP
