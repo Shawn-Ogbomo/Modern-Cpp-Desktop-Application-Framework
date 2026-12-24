@@ -51,7 +51,7 @@ struct Record
 
     explicit operator int() const { return game_id; }
 
-    explicit operator std::string()
+    explicit operator std::string() const
     {
         return std::format("{},{},{},{},{}", alias, game_id, state
             , elapsed_time, local_time);
@@ -64,7 +64,7 @@ struct Record
     std::string elapsed_time;
     std::string local_time;
     std::string  state{ get_labels().states[static_cast<int>
-       (Button_Names::Game_State::win)].substr(22,4) };
+       (Button_Names::Game_State::win)].substr(23,4) };
 };
 
 inline  const auto& disconnect = [](sqlite3** connection) ->void
@@ -111,7 +111,8 @@ class Database_Menu : public sf::Drawable
 {
     using M_P = Menu_Properties<BAS::Database_Buttons, BAS::DMB>;
 public:
-    explicit  Database_Menu(const Database& db);
+    explicit  Database_Menu(const Database& db
+        , const General_Buttons& gb_textures);
 
     Database_Menu(Database_Menu&&) = delete;
     auto operator = (Database_Menu&&) = delete;
@@ -120,11 +121,12 @@ public:
 
     auto state() & -> ButtonMode& { return menu_properties.mode; };
     auto clicked_button() & -> std::span<BAS::DMB>& { return menu_properties.spn; }
+    auto state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void;
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
-    std::span<const std::deque<Record>>  recs;
+    sf::Text heading{ Util::load_font() };
+    std::span<const std::deque<Record>> recs;
     M_P menu_properties;
-    sf::Sprite text_box{ default_texture() };
 };
 
 class Game_State_Menu : public sf::Drawable
@@ -193,7 +195,7 @@ class Confirmation_Menu : public sf::Drawable
 {
     using M_P = Menu_Properties<BAS::Confirmation_Buttons, BAS::CMB>;
 public:
-    explicit Confirmation_Menu(const General_Buttons& gb, sf::Sprite& tb
+    explicit Confirmation_Menu(const General_Buttons& gb, sf::Sprite& text_box
         , const sf::RenderWindow& rws);
 
     Confirmation_Menu(Confirmation_Menu&&) = delete;

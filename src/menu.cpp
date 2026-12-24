@@ -167,8 +167,8 @@ void Confirmation_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) 
     }
 }
 
-auto confirm_log_database(BAS::Confirmation_Buttons::iterator button, Component_Manager& cm
-    , Menu_Manager& mm) -> void
+auto confirm_log_database(BAS::Confirmation_Buttons::iterator button
+    , Component_Manager& cm, Menu_Manager& mm) -> void
 {
     if (button->contents.name == B_N::Confirm::yes)
     {
@@ -301,8 +301,26 @@ void Input_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
     }
 }
 
-Database_Menu::Database_Menu(const Database& db)
-{}
+Database_Menu::Database_Menu(const Database& db
+    , const General_Buttons& gb) : recs{ &db.records(), db.records().size() }
+{
+    heading.setString("LEADERBOARD");
+    heading.setFillColor(TBAC::peach_beige);
+    heading.setPosition({ (150 + (700 - heading.getGlobalBounds().size.x) / 2) ,100 });
+    heading.move({ 0,50 });
+
+    auto up_button_pos = sf::Vector2f{ 367.5,700 };
+
+    for (auto index = B_N::General{}; const auto& button : { "^"sv, "v"sv, "OK"sv })
+    {
+        menu_properties.state_buttons[static_cast<int>(index)]
+            = { gb.textures(), index, up_button_pos , button };
+
+        up_button_pos.x += 90.0f;
+
+        ++index;
+    }
+}
 
 auto write(Database& db, Record&& r) -> void
 {
@@ -345,19 +363,47 @@ auto write(Database& db, Record&& r) -> void
     sqlite3_step(*insert_query);
 }
 
+auto Database_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void
+{}
+
 void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
     if (menu_properties.mode == ButtonMode::on)
     {
+        sf::RectangleShape r1{ { 1000,900 } };
+        r1.setFillColor({ 33,46,82,235 });
+
+        target.draw(r1);
+        target.draw(heading);
+
         const auto& mpsb = menu_properties.state_buttons;
 
-        target.draw(text_box);
         target.draw(mpsb.front());
 
         target.draw(mpsb[static_cast<int>
             (B_N::General::up)]);
 
+        target.draw(mpsb[1]);
         target.draw(mpsb.back());
+
+        auto cord_y = 200.0f;
+
+        for (auto i = 0; i < 10; ++i)
+        {
+            auto entry = sf::Text{ Util::load_font()
+                , std::format("{}: ",i + 1) + static_cast<std::string>(recs.front()[i]) };
+
+            entry.setFillColor(TBAC::peach_beige);
+            entry.setCharacterSize(25);
+
+            entry.setPosition({ (150 + (700 - entry.getGlobalBounds().size.x) / 2),cord_y });
+
+            target.draw(entry);
+
+            auto val = entry.getGlobalBounds().position.y + entry.getGlobalBounds().size.y + 20.0f;
+
+            cord_y = val;
+        }
     }
 }
 

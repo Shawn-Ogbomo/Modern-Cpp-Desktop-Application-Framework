@@ -75,8 +75,12 @@ public:
     auto run() -> void
     {
         auto db = Database{};
-        auto dm = Database_Menu{ db };
         auto tm = Texture_Manager{};
+
+        auto dm = Database_Menu{ db
+            ,tm.general_buttons() };
+
+        auto mp = Music_Player{ tm.media_buttons() };
 
         while (running)
         {
@@ -84,20 +88,19 @@ public:
             auto de = Deck{ tm.cards() };
             auto b = Board{ de };
             auto ts = Time_Status{};
-            auto mp = Music_Player{ tm.media_buttons() };
 
             auto em = Exit_Menu{ tm.general_buttons() };
+            auto cm = Confirmation_Menu{ tm.general_buttons(),tm.text_box(), window };
+            auto im = Input_Menu{ tm.general_buttons(),tm.text_box(), window };
             auto gsm = Game_State_Menu{ tm.general_buttons(),db };
-            auto cm = Confirmation_Menu{ tm.general_buttons(),tm.text_boxes().front(), window};
-            auto im = Input_Menu{ tm.general_buttons(),tm.text_boxes().front(), window};
 
             auto c_m = Component_Manager{ { &b,1 },{ &clock,1 },{ &mp,1 } };
 
             auto mm = Menu_Manager{ { &em,1 },{ &gsm,1 },{ &cm,1 },{ &im,1 }
-            ,{ &dm,1 } ,{ &window,1 },{ &running,1 } };
+                                               ,{ &dm,1 } ,{ &window,1 },{ &running,1 } };
 
-            auto v1 = std::variant<std::span<BAS::GSB>, std::span<BAS::EMB>
-                , std::span<BAS::CMB>, std::span<MPAC::MB >, std::span<BAS::IMB>>{};
+            auto v1 = std::variant<std::span<BAS::GSB>, std::span<BAS::EMB>, std::span<BAS::CMB>
+                , std::span<MPAC::MB >, std::span<BAS::IMB>, std::span<BAS::DMB>>{};
 
             auto o1 = overload
             {
@@ -113,7 +116,7 @@ public:
 
                          ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm,gsm,ts,db); }
 
-                             //,[&, this](std::span<BAS::DBB>) { dm.state_manager(c_m,mm); }
+                             ,[&, this](std::span<BAS::DMB>) { dm.state_manager(c_m,mm); }
             };
 
             const auto& component_click_listener = [&](Is_Component auto& component
@@ -142,7 +145,6 @@ public:
                         {
                             if (std::same_as<std::remove_cvref_t<decltype(component)>, Exit_Menu>)
                             {
-                                spn.front().contents.setting = ButtonMode::on;
                                 spn = std::span<spn_type>{};
                                 return;
                             }
@@ -167,11 +169,14 @@ public:
                 };
 
             // run the program as long as the window is open
-            //gsm.update_game_state(B_N::Game_State::win, c_m, mm);
+            gsm.update_game_state(B_N::Game_State::win, c_m, mm);
             while (window.isOpen())
             {
                 if (em.restart())
                 {
+                    gsm.update_game_state(B_N::Game_State::playing
+                        , c_m, mm);
+
                     break;
                 }
 
@@ -316,6 +321,7 @@ public:
                 window.draw(b);
                 window.draw(cm);
                 window.draw(im);
+                window.draw(dm);
 
                 // end the current frame
                 window.display();
