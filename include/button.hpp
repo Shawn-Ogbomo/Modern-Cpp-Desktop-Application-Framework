@@ -41,8 +41,7 @@ struct Menu_Properties
 };
 
 auto update_button(Button_Names::Is_Valid_Enum auto& internal_name
-    , Forms& forms
-    , Button_Names::Is_Valid_Enum auto val, sf::Vector2f pos) -> void
+    , Forms& forms, Button_Names::Is_Valid_Enum auto val, sf::Vector2f pos) -> void
 {
     internal_name = val;
 
@@ -91,6 +90,8 @@ auto configure_button(Is_Valid_Button auto& button, Button_Names::Is_Valid_Enum 
     button.label.setString(target_label);
     button.label.setFillColor(TBAC::peach_beige);
     button.label.setCharacterSize(22);
+
+    ///TODO: Label needs to be in the center of the button
     button.label.setPosition({ pos.x, pos.y });
 }
 
