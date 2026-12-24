@@ -30,7 +30,7 @@ namespace Button_Names
 
     enum class General
     {
-        ok, up, down
+        up, down, ok
     };
 
     enum class Game_State
