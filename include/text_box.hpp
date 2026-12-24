@@ -15,6 +15,8 @@ namespace Text_Box_Aliases_Constants
     constexpr auto caret_start_pos = sf::Vector2f{ 425.0f, 440.0f };
     constexpr auto cerulean_blue = sf::Color{ 21,73,120 };
     constexpr auto peach_beige = sf::Color{ 236,203,180 };
+    constexpr auto slate_blue = sf::Color{ 33,46,82 };
+    constexpr auto slate_blue_transparent = sf::Color{ 33,46,82,235 };
 };
 
 namespace TBAC = Text_Box_Aliases_Constants;

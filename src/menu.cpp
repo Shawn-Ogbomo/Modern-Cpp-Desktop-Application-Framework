@@ -311,7 +311,7 @@ Database_Menu::Database_Menu(const Database& db
 
     auto up_button_pos = sf::Vector2f{ 367.5,700 };
 
-    for (auto index = B_N::General{}; const auto& button : { "^"sv, "v"sv, "OK"sv })
+    for (auto index = B_N::General{}; auto button : { "^"sv, "v"sv, "OK"sv })
     {
         menu_properties.state_buttons[static_cast<int>(index)]
             = { gb.textures(), index, up_button_pos , button };
@@ -363,15 +363,17 @@ auto write(Database& db, Record&& r) -> void
     sqlite3_step(*insert_query);
 }
 
-auto Database_Menu::state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void
-{}
+auto Database_Menu::state_manager(Component_Manager& cm
+    , Menu_Manager& mm) & ->void
+{
+}
 
 void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
     if (menu_properties.mode == ButtonMode::on)
     {
         sf::RectangleShape r1{ { 1000,900 } };
-        r1.setFillColor({ 33,46,82,235 });
+        r1.setFillColor(TBAC::slate_blue_transparent);
 
         target.draw(r1);
         target.draw(heading);
