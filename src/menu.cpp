@@ -388,15 +388,16 @@ void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) cons
         const auto& page = [&, this]
             {
                 const auto& total_recs = recs.front().size();
+                auto recs_begin = recs.front().begin();
 
                 switch (current_page)
                 {
                 case Page::one:
-                        return rngv::counted(recs.front().begin(), total_recs >= 10 ? 10 : total_recs);
+                        return rngv::counted(recs_begin, total_recs >= 10 ? 10 : total_recs);
                 case Page::two:
-                        return rngv::counted(recs.front().begin() + 10, total_recs - 10);
+                        return rngv::counted(recs_begin+ 10, total_recs - 10);
                 case Page::three:
-                        return rngv::counted(recs.front().begin() + 20, total_recs - 20);
+                        return rngv::counted(recs_begin + 20, total_recs - 20);
                 }
             };
 
