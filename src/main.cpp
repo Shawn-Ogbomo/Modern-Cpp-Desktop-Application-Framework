@@ -252,6 +252,7 @@ public:
                             component_release_listener(em, em.clicked_button(), cursor_pos);
                             component_release_listener(cm, cm.clicked_button(), cursor_pos);
                             component_release_listener(im, im.clicked_button(), cursor_pos);
+                            component_release_listener(dm, dm.clicked_button(), cursor_pos);
 
                             if (!b.source_pile().empty())
                             {
@@ -303,13 +304,14 @@ public:
                             component_click_listener(gsm, gsm.buttons(), gsm.clicked_button(), cursor_pos);
                             component_click_listener(cm, cm.buttons(), cm.clicked_button(), cursor_pos);
                             component_click_listener(im, im.buttons(), im.clicked_button(), cursor_pos);
+                            component_click_listener(dm, dm.buttons(), dm.clicked_button(), cursor_pos);
                             b.operator()(cursor_pos);
                         }
                     }
                 }
 
                 // clear the window with blue color
-                window.clear({ 33, 46, 82 });
+                window.clear(TBAC::slate_blue);
 
                 // draw to window
                 enable_shader(b);

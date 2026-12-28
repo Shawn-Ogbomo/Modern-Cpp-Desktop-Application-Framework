@@ -122,11 +122,13 @@ public:
     auto state() & -> ButtonMode& { return menu_properties.mode; };
     auto clicked_button() & -> std::span<BAS::DMB>& { return menu_properties.spn; }
     auto state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void;
+    auto buttons() & -> BAS::Database_Buttons& { return menu_properties.state_buttons; }
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
     sf::Text heading{ Util::load_font() };
     std::span<const std::deque<Record>> recs;
     M_P menu_properties;
+    Page current_page{};
 };
 
 class Game_State_Menu : public sf::Drawable

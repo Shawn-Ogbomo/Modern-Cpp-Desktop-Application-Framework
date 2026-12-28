@@ -5,6 +5,7 @@
 
 namespace fs = std::filesystem;
 namespace B_N = Button_Names;
+namespace rngv = std::ranges::views;
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
@@ -366,6 +367,7 @@ auto write(Database& db, Record&& r) -> void
 auto Database_Menu::state_manager(Component_Manager& cm
     , Menu_Manager& mm) & ->void
 {
+    
 }
 
 void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
@@ -378,33 +380,43 @@ void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) cons
         target.draw(r1);
         target.draw(heading);
 
-        const auto& mpsb = menu_properties.state_buttons;
-
-        target.draw(mpsb.front());
-
-        target.draw(mpsb[static_cast<int>
-            (B_N::General::up)]);
-
-        target.draw(mpsb[1]);
-        target.draw(mpsb.back());
-
-        auto cord_y = 200.0f;
-
-        for (auto i = 0; i < 10; ++i)
+        for (const auto& button : menu_properties.state_buttons)
         {
-            auto entry = sf::Text{ Util::load_font()
-                , std::format("{}: ",i + 1) + static_cast<std::string>(recs.front()[i]) };
+            target.draw(button);
+        }
 
-            entry.setFillColor(TBAC::peach_beige);
-            entry.setCharacterSize(25);
+        const auto& page = [&, this]
+            {
+                const auto& total_recs = recs.front().size();
 
-            entry.setPosition({ (150 + (700 - entry.getGlobalBounds().size.x) / 2),cord_y });
+                switch (current_page)
+                {
+                case Page::one:
+                        return rngv::counted(recs.front().begin(), total_recs >= 10? 10: total_recs);
+                case Page::two:
+                        return rngv::counted(recs.front().begin() + 10, total_recs - 10);
+                case Page::three:
+                        return rngv::counted(recs.front().begin() + 20, total_recs - 20);
+                }
+            };
 
-            target.draw(entry);
+        auto offset_y = 200.0f;
 
-            auto val = entry.getGlobalBounds().position.y + entry.getGlobalBounds().size.y + 20.0f;
+        for (auto line_num = pages.find(current_page)->second; const auto& record: page())
+        {
+            auto rec = sf::Text{ Util::load_font()
+                , std::format("{}: {}" ,line_num, static_cast<std::string>(record)) };
 
-            cord_y = val;
+            rec.setFillColor(TBAC::peach_beige);
+            rec.setCharacterSize(25);
+            rec.setPosition({ (150 + (700 - rec.getGlobalBounds().size.x) / 2),offset_y });
+
+            target.draw(rec);
+
+            auto line = rec.getGlobalBounds().position.y + rec.getGlobalBounds().size.y + 20.0f;
+
+            offset_y = line;
+            ++line_num;
         }
     }
 }

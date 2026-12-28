@@ -5,6 +5,7 @@
 #include <variant>
 #include <iostream>
 #include <type_traits>
+#include <map>
 
 namespace Button_Names
 {
@@ -84,6 +85,16 @@ namespace Button_Names
             ? static_cast<m_non_ref>(0)
             : static_cast<m_non_ref>(static_cast<int>(m) + 1));
     }
+};
+
+enum class Page
+{
+    one, two, three
+};
+
+inline std::map<Page, int> pages
+{
+    {Page::one, 1}, { Page::two,11 }, {Page::three,21}
 };
 
 enum class ButtonMode
