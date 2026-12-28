@@ -116,7 +116,7 @@ public:
 
                          ,[&, this](std::span<BAS::IMB>) { im.state_manager(c_m,mm,gsm,ts,db); }
 
-                             ,[&, this](std::span<BAS::DMB>) { dm.state_manager(c_m,mm); }
+                             ,[&, this](std::span<BAS::DMB>) { dm.state_manager(mm); }
             };
 
             const auto& component_click_listener = [&](Is_Component auto& component

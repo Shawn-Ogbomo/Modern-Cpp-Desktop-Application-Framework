@@ -168,7 +168,7 @@ void Confirmation_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) 
     }
 }
 
-auto confirm_log_database(BAS::Confirmation_Buttons::iterator button
+auto confirm_log_database(BAS::Confirmation_Buttons::const_iterator button
     , Component_Manager& cm, Menu_Manager& mm) -> void
 {
     if (button->contents.name == B_N::Confirm::yes)
@@ -183,7 +183,7 @@ auto confirm_log_database(BAS::Confirmation_Buttons::iterator button
     mm.enable_exit_menu();
 }
 
-auto confirm_quit(BAS::Confirmation_Buttons::iterator button, Component_Manager& cm
+auto confirm_quit(BAS::Confirmation_Buttons::const_iterator button, Component_Manager& cm
     , Exit_Menu& em, Game_State_Menu& gsm, Menu_Manager& mm) -> void
 {
     if (button->contents.name == B_N::Confirm::no)
@@ -202,20 +202,24 @@ auto confirm_quit(BAS::Confirmation_Buttons::iterator button, Component_Manager&
     mm.close_window();
 }
 
+auto found_button(const auto& buttons) -> std::remove_cvref_t<decltype(buttons)>::const_iterator
+{
+    const auto& clicked_button = [](const auto& b) -> bool
+        { return b; };
+
+    return rng::find_if(buttons, clicked_button);
+}
+
 auto Confirmation_Menu::state_manager(Component_Manager& cm, Exit_Menu& em,
     Game_State_Menu& gsm, Menu_Manager& mm) & ->void
 {
     disable_confirmation_menus(mm);
 
-    const auto& clicked_button = [&, this](const auto& b) -> bool
-        { return b; };
-
-    auto found_button = rng::find_if(menu_properties.state_buttons
-        , clicked_button);
+    const auto button = found_button(buttons());
 
     em.buttons().back()
-        ? confirm_quit(found_button, cm, em, gsm, mm)
-        : confirm_log_database(found_button, cm, mm);
+        ? confirm_quit(button, cm, em, gsm, mm)
+        : confirm_log_database(button, cm, mm);
 }
 
 auto parse_elapsed(std::string_view& target) -> std::string
@@ -232,11 +236,11 @@ auto parse_elapsed(std::string_view& target) -> std::string
 }
 
 Record::Record(int id, int mov, std::string_view name, std::string_view elapsed_t
-    , std::string_view local_t) : game_id{ id }, moves{ mov }, alias{ name }
-    , elapsed_time{ parse_elapsed(elapsed_t) }, local_time{ local_t }
+    , std::string_view local_t) : internal_game_id{ id }, internal_moves{ mov }, internal_alias{ name }
+    , internal_elapsed_time{ parse_elapsed(elapsed_t) }, internal_local_time{ local_t }
 {
-    if (alias.size() != TBAC::character_limit || elapsed_time.empty()
-        || game_id <= 99'999 || game_id > 999'999
+    if (internal_alias.size() != TBAC::character_limit || internal_elapsed_time.empty()
+        || internal_game_id <= 99'999 || internal_game_id > 999'999
         /*|| moves != BAC::total_piles * BAC::cards_pile*/)
     {
         throw std::invalid_argument{ "Invalid record...\n" };
@@ -328,8 +332,8 @@ auto write(Database& db, Record&& r) -> void
     const auto insert = std::format(
         "INSERT INTO leaderboard "
         "VALUES('{}','{}','{}','{}','{}','{}')"
-        , r.alias, r.game_id, r.state
-        , r.moves, r.elapsed_time, r.local_time);
+        , r.alias(), r.game_id(), r.state()
+        , r.moves(), r.elapsed_time(), r.local_time());
 
     const auto insert_full = std::format(
         "UPDATE leaderboard"
@@ -341,7 +345,7 @@ auto write(Database& db, Record&& r) -> void
         ",local_time = '{}'"
         " WHERE local_time = ( SELECT MIN(local_time)"
         "FROM leaderboard)"
-        , r.alias, r.game_id, r.state, r.moves, r.elapsed_time, r.local_time);
+        , r.alias(), r.game_id(), r.state(), r.moves(), r.elapsed_time(), r.local_time());
 
     constexpr auto query_pos = BAS::query_limit - 1;
     auto insert_query = &db.statements()[query_pos];
@@ -364,20 +368,31 @@ auto write(Database& db, Record&& r) -> void
     sqlite3_step(*insert_query);
 }
 
-auto Database_Menu::state_manager(Component_Manager& cm
-    , Menu_Manager& mm) & ->void
+auto Database_Menu::state_manager(Menu_Manager& mm) & ->void
 {
-    
+    switch (found_button(buttons())->contents.name)
+    {
+    case B_N::General::up:
+        //--current_page;
+        break;
+    case B_N::General::down:
+        //++current_page;
+        break;
+    case B_N::General::ok:
+        mm.disable_database_menu();
+        mm.enable_exit_menu();
+        break;
+    }
 }
 
 void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
     if (menu_properties.mode == ButtonMode::on)
     {
-        sf::RectangleShape r1{ { 1000,900 } };
-        r1.setFillColor(TBAC::slate_blue_transparent);
+        sf::RectangleShape overlay{ { 1000,900 } };
+        overlay.setFillColor(TBAC::slate_blue_transparent);
 
-        target.draw(r1);
+        target.draw(overlay);
         target.draw(heading);
 
         for (const auto& button : menu_properties.state_buttons)
@@ -389,15 +404,19 @@ void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) cons
             {
                 const auto& total_recs = recs.front().size();
                 auto recs_begin = recs.front().begin();
+                constexpr auto max_lines = 10;
 
                 switch (current_page)
                 {
                 case Page::one:
-                        return rngv::counted(recs_begin, total_recs >= 10 ? 10 : total_recs);
+                    return rngv::counted(recs_begin, total_recs >= max_lines
+                        ? max_lines : total_recs);
                 case Page::two:
-                        return rngv::counted(recs_begin+ 10, total_recs - 10);
+                    return rngv::counted(recs_begin + max_lines
+                        , total_recs - max_lines);
                 case Page::three:
-                        return rngv::counted(recs_begin + 20, total_recs - 20);
+                    return rngv::counted(recs_begin + (max_lines * 2)
+                        , total_recs - (max_lines * 2));
                 }
             };
 

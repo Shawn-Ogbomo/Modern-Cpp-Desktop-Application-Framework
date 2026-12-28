@@ -44,26 +44,34 @@ namespace Button_Aliases_Constants
 namespace BAS = Button_Aliases_Constants;
 namespace rng = std::ranges;
 
-struct Record
+class Record
 {
+public:
     Record(int id, int mov, std::string_view name
         , std::string_view elapsed_t, std::string_view local_t);
 
-    explicit operator int() const { return game_id; }
+    explicit operator int() const { return game_id(); }
 
     explicit operator std::string() const
     {
-        return std::format("{},{},{},{},{}", alias, game_id, state
-            , elapsed_time, local_time);
+        return std::format("{},{},{},{},{}", alias(), game_id(), state()
+            , elapsed_time(), local_time());
     }
 
-    int game_id{};
-    int moves{};
+    auto game_id() const& -> int { return internal_game_id; }
+    auto moves() const& -> int { return internal_moves; }
+    auto alias() const& -> std::string_view { return internal_alias; }
+    auto elapsed_time() const& -> std::string_view { return internal_elapsed_time; }
+    auto local_time() const& -> std::string_view { return internal_local_time; }
+    auto state() const& -> std::string_view { return internal_state; }
+private:
+    int internal_game_id{};
+    int internal_moves{};
 
-    std::string alias;
-    std::string elapsed_time;
-    std::string local_time;
-    std::string  state{ get_labels().states[static_cast<int>
+    std::string internal_alias;
+    std::string internal_elapsed_time;
+    std::string internal_local_time;
+    std::string  internal_state{ get_labels().states[static_cast<int>
        (Button_Names::Game_State::win)].substr(23,4) };
 };
 
@@ -121,7 +129,7 @@ public:
 
     auto state() & -> ButtonMode& { return menu_properties.mode; };
     auto clicked_button() & -> std::span<BAS::DMB>& { return menu_properties.spn; }
-    auto state_manager(Component_Manager& cm, Menu_Manager& mm) & ->void;
+    auto state_manager(Menu_Manager& mm) & ->void;
     auto buttons() & -> BAS::Database_Buttons& { return menu_properties.state_buttons; }
     virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 private:
