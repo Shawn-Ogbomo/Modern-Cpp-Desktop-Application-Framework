@@ -414,9 +414,9 @@ void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) cons
 
             target.draw(rec);
 
-            auto line = rec.getGlobalBounds().position.y + rec.getGlobalBounds().size.y + 20.0f;
+            auto line_pos = rec.getGlobalBounds().position.y + rec.getGlobalBounds().size.y + 20.0f;
 
-            offset_y = line;
+            offset_y = line_pos;
             ++line_num;
         }
     }
