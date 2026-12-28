@@ -392,7 +392,7 @@ void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) cons
                 switch (current_page)
                 {
                 case Page::one:
-                        return rngv::counted(recs.front().begin(), total_recs >= 10? 10: total_recs);
+                        return rngv::counted(recs.front().begin(), total_recs >= 10 ? 10: total_recs);
                 case Page::two:
                         return rngv::counted(recs.front().begin() + 10, total_recs - 10);
                 case Page::three:
