@@ -12,15 +12,13 @@
 
 template <typename T>
 concept Is_Component = Is_Menu<T>
-    || Is_Music_Player<T>;
+|| Is_Music_Player<T>;
 
 class Component_Manager
 {
 public:
     Component_Manager(std::span<Board> bs
-        , std::span<sf::Clock> cs, std::span<Music_Player> mps)
-        : board{ bs }, cl{ cs }, mp{ mps }
-    {}
+        , std::span<sf::Clock> cs, std::span<Music_Player> mps);
 
     Component_Manager(Component_Manager&&) = delete;
     auto operator = (Component_Manager&&) = delete;

@@ -170,16 +170,8 @@ public:
 
             // run the program as long as the window is open
             gsm.update_game_state(B_N::Game_State::win, c_m, mm);
-            while (window.isOpen())
+            while (window.isOpen() && (!em.restart()))
             {
-                if (em.restart())
-                {
-                    gsm.update_game_state(B_N::Game_State::playing
-                        , c_m, mm);
-
-                    break;
-                }
-
                 mp.idle();
 
                 im.text_box().field().caret().idle();

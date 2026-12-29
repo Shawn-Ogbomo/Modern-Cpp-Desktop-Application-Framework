@@ -3,6 +3,13 @@
 
 namespace B_N = Button_Names;
 
+Component_Manager::Component_Manager(std::span<Board> bs
+    , std::span<sf::Clock> cs, std::span<Music_Player> mps)
+    : board{ bs }, cl{ cs }, mp{ mps }
+{
+    enable_components(*this);
+}
+
 auto Component_Manager::enable_clock() const& ->void
 {
     cl.front().start();
