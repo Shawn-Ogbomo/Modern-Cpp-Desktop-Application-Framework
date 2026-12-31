@@ -202,7 +202,8 @@ auto confirm_quit(BAS::Confirmation_Buttons::const_iterator button, Component_Ma
     mm.close_window();
 }
 
-auto found_button(const auto& buttons) -> std::remove_cvref_t<decltype(buttons)>::const_iterator
+auto found_button(const Container_Confirm_General_Buttons auto& buttons)
+-> std::remove_cvref_t<decltype(buttons)>::const_iterator
 {
     const auto& clicked_button = [](const auto& b) -> bool
         { return b; };
@@ -241,7 +242,7 @@ Record::Record(int id, int mov, std::string_view name, std::string_view elapsed_
 {
     if (internal_alias.size() != TBAC::character_limit || internal_elapsed_time.empty()
         || internal_game_id <= 99'999 || internal_game_id > 999'999
-        /*|| moves != BAC::total_piles * BAC::cards_pile*/)
+        /*    || internal_moves != BAC::total_piles * BAC::cards_pile*/)
     {
         throw std::invalid_argument{ "Invalid record...\n" };
     }
@@ -370,13 +371,48 @@ auto write(Database& db, Record&& r) -> void
 
 auto Database_Menu::state_manager(Menu_Manager& mm) & ->void
 {
+    const auto max_pages = [&, this]
+        {
+            const auto& total_recs = recs.front().size();
+
+            if (total_recs <= 10)
+            {
+                return Page::one;
+            }
+
+            if (total_recs <= 20)
+            {
+                return Page::two;
+            }
+
+            return Page::three;
+        };
+
+    const auto& next_page = [&, this]
+        {
+            if (current_page < max_pages())
+            {
+                current_page = static_cast<Page>
+                    (static_cast<int>(current_page) + 1);
+            }
+        };
+
+    const auto& prev_page = [&, this]
+        {
+            if (current_page != Page::one)
+            {
+                current_page = static_cast<Page>(static_cast<int>(current_page)
+                    - static_cast<int>(Page::one));
+            }
+        };
+
     switch (found_button(buttons())->contents.name)
     {
     case B_N::General::up:
-        //--current_page;
+        prev_page();
         break;
     case B_N::General::down:
-        //++current_page;
+        next_page();
         break;
     case B_N::General::ok:
         mm.disable_database_menu();
@@ -413,19 +449,24 @@ void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) cons
                         ? max_lines : total_recs);
                 case Page::two:
                     return rngv::counted(recs_begin + max_lines
-                        , total_recs - max_lines);
+                        , total_recs > max_lines * 2 ? total_recs - max_lines * 2 : total_recs - max_lines);
                 case Page::three:
                     return rngv::counted(recs_begin + (max_lines * 2)
                         , total_recs - (max_lines * 2));
                 }
+
+                throw std::runtime_error{ "Page limit exceeded.\n" };
             };
 
         auto offset_y = 200.0f;
 
-        for (auto line_num = pages.find(current_page)->second; const auto& record: page())
+        [[maybe_unused]] auto [unused, openning_line]
+            = *pages.find(current_page);
+
+        for (const auto& record : page())
         {
             auto rec = sf::Text{ Util::load_font()
-                , std::format("{}: {}" ,line_num, static_cast<std::string>(record)) };
+                , std::format("{}: {}" ,openning_line, static_cast<std::string>(record)) };
 
             rec.setFillColor(TBAC::peach_beige);
             rec.setCharacterSize(25);
@@ -436,7 +477,7 @@ void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) cons
             auto line_pos = rec.getGlobalBounds().position.y + rec.getGlobalBounds().size.y + 20.0f;
 
             offset_y = line_pos;
-            ++line_num;
+            ++openning_line;
         }
     }
 }

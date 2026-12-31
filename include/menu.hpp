@@ -72,7 +72,7 @@ private:
     std::string internal_elapsed_time;
     std::string internal_local_time;
     std::string  internal_state{ get_labels().states[static_cast<int>
-       (Button_Names::Game_State::win)].substr(23,4) };
+       (Button_Names::Game_State::win)].substr(23,3) };
 };
 
 inline  const auto& disconnect = [](sqlite3** connection) ->void
@@ -136,7 +136,7 @@ private:
     sf::Text heading{ Util::load_font() };
     std::span<const std::deque<Record>> recs;
     M_P menu_properties;
-    Page current_page{};
+    Page current_page{ Page::one };
 };
 
 class Game_State_Menu : public sf::Drawable
@@ -263,9 +263,9 @@ concept Is_Menu = (std::same_as<T, Exit_Menu>
     || std::same_as<T, Input_Menu>
     || std::same_as<T, Database_Menu>);
 
-/// TODO: Secure the auto parameters with concepts
 auto configure_buttons(std::string_view sv1, std::string_view sv2,
-    auto& state_buttons, const General_Buttons& gb, auto& text_box, auto button) -> void
+    Container_Confirm_Button auto& state_buttons, const General_Buttons& gb,
+    Is_Text_Box auto& text_box, B_N::Is_Confirm_Enum auto button) -> void
 {
     const auto dimensions_textbox = sf::Vector2f{ text_box.img()
         .getGlobalBounds().size };
