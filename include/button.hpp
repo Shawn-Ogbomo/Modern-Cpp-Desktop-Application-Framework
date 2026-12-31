@@ -9,6 +9,8 @@
 #include "../include/text_box.hpp"
 #include "../include/util.hpp"
 
+namespace B_N = Button_Names;
+
 struct Forms
 {
     Forms() = default;
@@ -40,8 +42,8 @@ struct Menu_Properties
     ButtonMode mode{};
 };
 
-auto update_button(Button_Names::Is_Valid_Enum auto& internal_name
-    , Forms& forms, Button_Names::Is_Valid_Enum auto val, sf::Vector2f pos) -> void
+auto update_button(B_N::Is_Valid_Enum auto& internal_name
+    , Forms& forms, B_N::Is_Valid_Enum auto val, sf::Vector2f pos) -> void
 {
     internal_name = val;
 
@@ -56,7 +58,7 @@ struct Button : sf::Drawable
     Button() = default;
 
     Button(const Texture_Forms& txtrs
-        , auto val, sf::Vector2f pos
+        , B_N::Is_Valid_Enum auto val, sf::Vector2f pos
         , std::string_view target_label = "") : forms{ txtrs }
     {
         configure_button(*this, val, target_label, pos);
@@ -75,15 +77,27 @@ struct Button : sf::Drawable
     Properties<T> contents;
 };
 
-template<typename T>
-concept Is_Valid_Button = std::is_same_v<T, Button<Button_Names::Exit>>
-|| std::same_as<T, Button<Button_Names::Game_State>>
-|| std::same_as<T, Button<Button_Names::Confirm>>
-|| std::same_as<T, Button<Button_Names::Media>>
-|| std::same_as<T, Button<Button_Names::General>>
-|| std::same_as<T, Button<Button_Names::Confirm_Input>>;
+template <typename T >
+concept Is_General_Button = std::same_as<T, Button<B_N::General>>;
 
-auto configure_button(Is_Valid_Button auto& button, Button_Names::Is_Valid_Enum auto val
+template <typename T >
+concept Is_Confirm_Button = std::same_as<T, Button<B_N::Confirm>>;
+
+template <typename T >
+concept Is_Confirm_Input_Button = std::same_as<T, Button<B_N::Confirm_Input>>;
+
+template <typename T >
+concept Is_Confirm_Buttons = Is_Confirm_Button<T>
+|| Is_Confirm_Input_Button<T>;
+
+template<typename T>
+concept Is_Valid_Button = std::is_same_v<T, Button<B_N::Exit>>
+|| std::same_as<T, Button<B_N::Game_State>>
+|| std::same_as<T, Button<B_N::Media>>
+|| Is_General_Button<T>
+|| Is_Confirm_Buttons<T>;
+
+auto configure_button(Is_Valid_Button auto& button, B_N::Is_Valid_Enum auto val
     , std::string_view target_label, sf::Vector2f pos) -> void
 {
     update_button(button.contents.name, button.forms, val, pos);
@@ -95,14 +109,26 @@ auto configure_button(Is_Valid_Button auto& button, Button_Names::Is_Valid_Enum 
     button.label.setPosition({ pos.x, pos.y });
 }
 
-auto display_manager(const auto& button, sf::RenderTarget& target) -> void
+auto display_manager(const Is_Valid_Button auto& button, sf::RenderTarget& target) -> void
 {
     static_cast<bool>(button.contents.setting) ? target.draw(button.forms.form3)
         : target.draw(button.forms.form1);
 }
 
 template <typename T>
+using container_elem = std::remove_cvref_t<decltype(std::declval<T>()[0])>;
+
+template <typename T>
 concept Container_Valid_Button = Is_Container<T>
-&& Is_Valid_Button<std::remove_cvref_t<decltype(std::declval<T>()[0])>>;
+&& Is_Valid_Button<container_elem<T>>;
+
+template <typename T>
+concept Container_Confirm_Button = Is_Container<T>
+&& Is_Confirm_Buttons<container_elem<T>>;
+
+template <typename T>
+concept Container_Confirm_General_Buttons = Is_Container<T>
+&& Is_Confirm_Button<container_elem<T>>
+|| Is_General_Button<container_elem<T>>;
 
 #endif //BUTTON_HPP
