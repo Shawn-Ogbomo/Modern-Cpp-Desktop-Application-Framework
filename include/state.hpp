@@ -50,12 +50,16 @@ namespace Button_Names
         return confirm_button_pos;
     }
 
+    template <typename T>
+    concept Is_Confirm_Enum =
+        std::same_as<T, Confirm>
+        || std::same_as<T, Confirm_Input>;
+
     template<typename T>
     concept Is_General_Media_Confirm =
-        (std::same_as<T, Media>
-            || std::same_as<T, General>
-            || std::same_as<T, Confirm>
-            || std::same_as<T, Confirm_Input>);
+        std::same_as<T, Media>
+        || std::same_as<T, General>
+        || Is_Confirm_Enum<T>;
 
     template <typename T>
     concept Is_Valid_Enum = Is_General_Media_Confirm<T>
@@ -89,12 +93,12 @@ namespace Button_Names
 
 enum class Page
 {
-    one, two, three
+    one = 1, two, three
 };
 
-inline std::map<Page, int> pages
+inline std::unordered_map<Page, int> pages
 {
-    {Page::one, 1}, { Page::two,11 }, {Page::three,21}
+    { Page::one, 1 },{ Page::two,11 },{ Page::three,21 }
 };
 
 enum class ButtonMode

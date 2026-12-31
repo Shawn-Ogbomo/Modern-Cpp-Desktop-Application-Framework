@@ -145,4 +145,8 @@ private:
     sf::Text internal_prompt{ Util::load_font() };
 };
 
+template <typename T>
+concept Is_Text_Box = std::same_as<T, Text_Box>
+|| std::same_as<T, Input_Box>;
+
 #endif // TEXT_BOX_HPP
