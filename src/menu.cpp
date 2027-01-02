@@ -415,6 +415,7 @@ auto Database_Menu::state_manager(Menu_Manager& mm) & ->void
         next_page();
         break;
     case B_N::General::ok:
+        current_page = Page::one;
         mm.disable_database_menu();
         mm.enable_exit_menu();
         break;
@@ -466,7 +467,7 @@ void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) cons
         for (const auto& record : page())
         {
             auto rec = sf::Text{ Util::load_font()
-                , std::format("{}: {}" ,openning_line, static_cast<std::string>(record)) };
+                , std::format("{}: {}" ,openning_line,static_cast<std::string>(record)) };
 
             rec.setFillColor(TBAC::peach_beige);
             rec.setCharacterSize(25);
@@ -474,7 +475,8 @@ void Database_Menu::draw(sf::RenderTarget& target, sf::RenderStates states) cons
 
             target.draw(rec);
 
-            auto line_pos = rec.getGlobalBounds().position.y + rec.getGlobalBounds().size.y + 20.0f;
+            auto line_pos = rec.getGlobalBounds().position.y
+                + rec.getGlobalBounds().size.y + 20.0f;
 
             offset_y = line_pos;
             ++openning_line;
